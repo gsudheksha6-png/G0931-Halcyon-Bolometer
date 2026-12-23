@@ -63,6 +63,7 @@
   window.createInitialState = () => ({
     mode: "explore",
     level: 1,
+    levelCompleted: { 1: false, 2: false },
     score: 0,
     time: 0,
     tideLevel: waterLevelBase,

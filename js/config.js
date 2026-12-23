@@ -55,6 +55,7 @@
         moonX: 682,
         moonY: 122,
         baseTemp: 4.2,
+        eddiesActive: false,
       },
       2: {
         name: "Abyssal Chamber",
@@ -68,6 +69,7 @@
         moonX: 480,
         moonY: 98,
         baseTemp: 2.8,
+        eddiesActive: true,
       },
     },
   };

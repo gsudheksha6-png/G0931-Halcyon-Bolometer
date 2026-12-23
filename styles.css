@@ -256,6 +256,109 @@ body {
   color: var(--accent-amber);
 }
 
+.objective-banner {
+  position: absolute;
+  left: 50%;
+  bottom: 12px;
+  transform: translateX(-50%);
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(5, 10, 16, 0.72);
+  border: 1px solid rgba(229, 166, 87, 0.35);
+  backdrop-filter: blur(4px);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: clamp(9px, 1.2vw, 11px);
+  white-space: nowrap;
+}
+
+.obj-label {
+  color: var(--accent-amber);
+  letter-spacing: 0.14em;
+  font-weight: 700;
+}
+
+.obj-text {
+  color: var(--text-main);
+}
+
+.level-modal {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgba(4, 7, 12, 0.68);
+  backdrop-filter: blur(6px);
+  z-index: 10;
+}
+
+.level-modal.hidden {
+  display: none;
+}
+
+.modal-card {
+  width: min(360px, 88%);
+  padding: 22px 24px;
+  border-radius: 8px;
+  background: rgba(10, 16, 24, 0.94);
+  border: 1px solid rgba(229, 166, 87, 0.55);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.75);
+  text-align: center;
+}
+
+.modal-eyebrow {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  color: var(--accent-teal);
+  margin-bottom: 6px;
+}
+
+.modal-title {
+  margin: 0 0 8px;
+  font-size: 22px;
+  font-weight: 400;
+  color: var(--text-main);
+}
+
+.modal-stats {
+  margin: 0 0 18px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.modal-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.modal-btn {
+  padding: 8px 14px;
+  border-radius: 4px;
+  border: 1px solid rgba(127, 140, 148, 0.45);
+  background: rgba(16, 24, 34, 0.85);
+  color: var(--text-main);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.modal-btn.primary {
+  border-color: var(--accent-amber);
+  background: rgba(229, 166, 87, 0.2);
+  color: #ffe3b3;
+}
+
+.modal-btn:hover {
+  filter: brightness(1.15);
+}
+
 .touch-controls {
   display: none;
   position: absolute;
@@ -319,7 +422,110 @@ kbd {
 }
 
 @media (hover: none) and (pointer: coarse), (max-width: 720px) {
-  .touch-controls {
+  .objective-banner {
+  position: absolute;
+  left: 50%;
+  bottom: 12px;
+  transform: translateX(-50%);
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(5, 10, 16, 0.72);
+  border: 1px solid rgba(229, 166, 87, 0.35);
+  backdrop-filter: blur(4px);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: clamp(9px, 1.2vw, 11px);
+  white-space: nowrap;
+}
+
+.obj-label {
+  color: var(--accent-amber);
+  letter-spacing: 0.14em;
+  font-weight: 700;
+}
+
+.obj-text {
+  color: var(--text-main);
+}
+
+.level-modal {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgba(4, 7, 12, 0.68);
+  backdrop-filter: blur(6px);
+  z-index: 10;
+}
+
+.level-modal.hidden {
+  display: none;
+}
+
+.modal-card {
+  width: min(360px, 88%);
+  padding: 22px 24px;
+  border-radius: 8px;
+  background: rgba(10, 16, 24, 0.94);
+  border: 1px solid rgba(229, 166, 87, 0.55);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.75);
+  text-align: center;
+}
+
+.modal-eyebrow {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  color: var(--accent-teal);
+  margin-bottom: 6px;
+}
+
+.modal-title {
+  margin: 0 0 8px;
+  font-size: 22px;
+  font-weight: 400;
+  color: var(--text-main);
+}
+
+.modal-stats {
+  margin: 0 0 18px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.modal-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.modal-btn {
+  padding: 8px 14px;
+  border-radius: 4px;
+  border: 1px solid rgba(127, 140, 148, 0.45);
+  background: rgba(16, 24, 34, 0.85);
+  color: var(--text-main);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.modal-btn.primary {
+  border-color: var(--accent-amber);
+  background: rgba(229, 166, 87, 0.2);
+  color: #ffe3b3;
+}
+
+.modal-btn:hover {
+  filter: brightness(1.15);
+}
+
+.touch-controls {
     display: flex;
   }
 

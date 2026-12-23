@@ -23,6 +23,11 @@
       this.fillAux = document.getElementById("fill-aux");
       this.pctCore = document.getElementById("pct-core");
       this.pctAux = document.getElementById("pct-aux");
+      this.objectiveText = document.getElementById("objective-text");
+      this.levelModal = document.getElementById("level-modal");
+      this.modalTitle = document.getElementById("modal-title");
+      this.modalStats = document.getElementById("modal-stats");
+      this.modalNextBtn = document.getElementById("modal-next-btn");
       this.dotNodeA = document.getElementById("dot-node-a");
       this.dotNodeB = document.getElementById("dot-node-b");
       this.dotRadiant = document.getElementById("dot-radiant");
@@ -280,6 +285,22 @@
         const lvlSources = s.heatSources.filter((h) => h.level === s.level);
         const mapped = lvlSources.filter((h) => h.mapped).length;
         this.hudHeat.textContent = `${mapped}/${lvlSources.length}`;
+
+        if (this.objectiveText) {
+          const allMapped = mapped === lvlSources.length && lvlSources.length > 0;
+          this.objectiveText.textContent = allMapped
+            ? `${window.HalcyonConfig.levels[s.level].name} complete!`
+            : `Aim radiant sensor & map heat sources (${mapped}/${lvlSources.length})`;
+        }
+
+        if (
+          mapped === lvlSources.length &&
+          lvlSources.length > 0 &&
+          !s.levelCompleted[s.level]
+        ) {
+          s.levelCompleted[s.level] = true;
+          this.showLevelComplete(s.level, lvlSources.length);
+        }
       }
       if (bat) {
         const corePct = Math.round(bat.core);
@@ -373,6 +394,21 @@
       ctx.beginPath();
       ctx.arc(lanternX, lanternY, 6.2, 0, Math.PI * 2);
       ctx.stroke();
+    }
+
+    showLevelComplete(level, totalSources) {
+      if (!this.levelModal) return;
+      const lvlCfg = window.HalcyonConfig.levels[level];
+      if (this.modalTitle && lvlCfg) {
+        this.modalTitle.textContent = `${lvlCfg.name} Complete`;
+      }
+      if (this.modalStats) {
+        this.modalStats.textContent = `All ${totalSources} heat sources mapped · Score ${this.state.score}`;
+      }
+      if (this.modalNextBtn) {
+        this.modalNextBtn.style.display = level === 1 ? "inline-block" : "none";
+      }
+      this.levelModal.classList.remove("hidden");
     }
 
     render() {

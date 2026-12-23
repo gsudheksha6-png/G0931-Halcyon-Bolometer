@@ -14,5 +14,20 @@
         engine.setLevel(engine.state.level === 1 ? 2 : 1);
       });
     }
+
+    const modal = document.getElementById("level-modal");
+    const nextBtn = document.getElementById("modal-next-btn");
+    const closeBtn = document.getElementById("modal-close-btn");
+    if (nextBtn) {
+      nextBtn.addEventListener("click", () => {
+        if (modal) modal.classList.add("hidden");
+        engine.setLevel(2);
+      });
+    }
+    if (closeBtn) {
+      closeBtn.addEventListener("click", () => {
+        if (modal) modal.classList.add("hidden");
+      });
+    }
   });
 })();
