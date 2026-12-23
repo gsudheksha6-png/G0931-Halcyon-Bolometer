@@ -41,19 +41,74 @@
     ctx.restore();
   }
 
+  function normalizeAngleDiff(diff) {
+    return Math.atan2(Math.sin(diff), Math.cos(diff));
+  }
+
+  function drawDirectionalBeam(ctx, rig, time) {
+    const originX = rig.x;
+    const originY = rig.y - 44;
+    const angle = rig.aimAngle;
+    const len = rig.radiantActive ? rig.beamLength + 45 : rig.beamLength;
+    const spread = rig.radiantActive ? 0.14 : 0.11;
+    const pulse = 0.78 + 0.22 * Math.sin(time * 4.2);
+
+    ctx.save();
+    ctx.translate(originX, originY);
+    ctx.rotate(angle);
+    ctx.globalCompositeOperation = "screen";
+
+    // Outer volumetric beam cone
+    const coneGrad = ctx.createLinearGradient(0, 0, len, 0);
+    if (rig.radiantActive) {
+      coneGrad.addColorStop(0, `rgba(229, 166, 87, ${0.42 * pulse})`);
+      coneGrad.addColorStop(0.55, `rgba(229, 166, 87, ${0.14 * pulse})`);
+      coneGrad.addColorStop(1, "rgba(229, 166, 87, 0)");
+    } else {
+      coneGrad.addColorStop(0, `rgba(110, 231, 242, ${0.34 * pulse})`);
+      coneGrad.addColorStop(0.55, `rgba(79, 224, 207, ${0.12 * pulse})`);
+      coneGrad.addColorStop(1, "rgba(79, 224, 207, 0)");
+    }
+
+    ctx.fillStyle = coneGrad;
+    ctx.beginPath();
+    ctx.moveTo(6, -3);
+    ctx.lineTo(len, -Math.tan(spread) * len);
+    ctx.lineTo(len, Math.tan(spread) * len);
+    ctx.lineTo(6, 3);
+    ctx.closePath();
+    ctx.fill();
+
+    // Inner bright directional core ray
+    const coreGrad = ctx.createLinearGradient(0, 0, len * 0.92, 0);
+    coreGrad.addColorStop(0, rig.radiantActive ? "rgba(255, 242, 204, 0.9)" : "rgba(210, 255, 255, 0.8)");
+    coreGrad.addColorStop(1, "rgba(255, 255, 255, 0)");
+    ctx.strokeStyle = coreGrad;
+    ctx.lineWidth = rig.radiantActive ? 2.4 : 1.8;
+    ctx.beginPath();
+    ctx.moveTo(10, 0);
+    ctx.lineTo(len * 0.92, 0);
+    ctx.stroke();
+
+    ctx.restore();
+  }
+
   function drawCentralSensor(ctx, rig, time) {
     const { x, y, radiantActive } = rig;
     const coreColor = radiantActive ? palette.amber : palette.bioCyan;
     const pulse = 0.65 + 0.35 * Math.sin(time * (radiantActive ? 3.4 : 1.9));
 
+    // Directional glowing beam behind emitter cap
+    drawDirectionalBeam(ctx, rig, time);
+
     // Ambient radiant halo
     const haloR = radiantActive ? 78 : 54;
-    const halo = ctx.createRadialGradient(x, y - 42, 4, x, y - 42, haloR);
+    const halo = ctx.createRadialGradient(x, y - 44, 4, x, y - 44, haloR);
     halo.addColorStop(0, radiantActive ? `rgba(229, 166, 87, ${0.42 * pulse})` : `rgba(110, 231, 242, ${0.28 * pulse})`);
     halo.addColorStop(1, "rgba(0, 0, 0, 0)");
     ctx.fillStyle = halo;
     ctx.beginPath();
-    ctx.arc(x, y - 42, haloR, 0, Math.PI * 2);
+    ctx.arc(x, y - 44, haloR, 0, Math.PI * 2);
     ctx.fill();
 
     // Brass tripod legs anchored to stone
@@ -72,16 +127,19 @@
     // Rotating outer brass gyroscope ring
     ctx.save();
     ctx.translate(x, y - 44);
-    ctx.rotate(time * (radiantActive ? 1.15 : 0.45));
+    ctx.rotate(rig.aimAngle);
+
     ctx.strokeStyle = radiantActive ? palette.amber : "#7a8d99";
     ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.ellipse(0, 0, 18, 9, 0, 0, Math.PI * 2);
+    ctx.ellipse(0, 0, 18, 10, 0, 0, Math.PI * 2);
     ctx.stroke();
-    ctx.rotate(Math.PI * 0.5);
-    ctx.beginPath();
-    ctx.ellipse(0, 0, 18, 9, 0, 0, Math.PI * 2);
-    ctx.stroke();
+
+    // Directional brass emitter barrel / lens pointing toward cursor
+    ctx.fillStyle = "#4d4030";
+    ctx.fillRect(6, -5, 16, 10);
+    ctx.fillStyle = coreColor;
+    ctx.fillRect(20, -3.5, 4, 7);
     ctx.restore();
 
     // Central radiant orb
@@ -164,6 +222,17 @@
 
     rig.radiantActive = onlineCount === rig.nodes.length;
     rig.status = rig.radiantActive ? "ONLINE" : onlineCount > 0 ? "LINKED" : "STANDBY";
+
+    // Smooth mouse-based aiming with shortest-angle interpolation
+    const originX = rig.x;
+    const originY = rig.y - 44;
+    const mx = state.input.mouseX ?? originX + 120;
+    const my = state.input.mouseY ?? originY - 40;
+    rig.targetAngle = Math.atan2(my - originY, mx - originX);
+
+    const diff = normalizeAngleDiff(rig.targetAngle - rig.aimAngle);
+    const smoothing = 1 - Math.exp(-9.5 * dt);
+    rig.aimAngle = normalizeAngleDiff(rig.aimAngle + diff * smoothing);
   }
 
   function activateNode(state, nodeId) {

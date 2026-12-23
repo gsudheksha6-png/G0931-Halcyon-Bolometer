@@ -95,6 +95,8 @@
       down: false,
       pulseQueued: false,
       pointerTargetX: null,
+      mouseX: 620,
+      mouseY: 280,
     },
     nearbyObject: null,
     interactionFX: null,
@@ -108,6 +110,9 @@
     sensorRig: {
       x: 480,
       y: 386,
+      aimAngle: -0.45,
+      targetAngle: -0.45,
+      beamLength: 260,
       status: "STANDBY",
       radiantActive: false,
       nodes: [

@@ -22,6 +22,7 @@
       this.handleKeyDown = this.handleKeyDown.bind(this);
       this.handleKeyUp = this.handleKeyUp.bind(this);
       this.handlePointerDown = this.handlePointerDown.bind(this);
+      this.handlePointerMove = this.handlePointerMove.bind(this);
       this.handleResize = this.handleResize.bind(this);
 
       this.bindEvents();
@@ -33,6 +34,7 @@
       window.addEventListener("keyup", this.handleKeyUp);
       window.addEventListener("resize", this.handleResize);
       this.canvas.addEventListener("pointerdown", this.handlePointerDown);
+      this.canvas.addEventListener("pointermove", this.handlePointerMove);
 
       const touchControls = document.getElementById("touch-controls");
       if (touchControls) {
@@ -96,9 +98,18 @@
       if (e.code === "ArrowDown" || e.code === "KeyS") this.state.input.down = false;
     }
 
+    handlePointerMove(e) {
+      const rect = this.canvas.getBoundingClientRect();
+      this.state.input.mouseX = ((e.clientX - rect.left) / rect.width) * width;
+      this.state.input.mouseY = ((e.clientY - rect.top) / rect.height) * height;
+    }
+
     handlePointerDown(e) {
       const rect = this.canvas.getBoundingClientRect();
       const x = ((e.clientX - rect.left) / rect.width) * width;
+      const y = ((e.clientY - rect.top) / rect.height) * height;
+      this.state.input.mouseX = x;
+      this.state.input.mouseY = y;
       this.state.input.pointerTargetX = Math.max(playerCfg.minX, Math.min(playerCfg.maxX, x));
       this.triggerPulse(x, Math.min(height - 90, this.state.tideLevel - 10));
     }
