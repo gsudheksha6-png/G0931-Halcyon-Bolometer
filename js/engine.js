@@ -220,6 +220,24 @@
         b.activePulse * 6.8 +
         Math.abs(p.x - 480) * -0.002;
 
+      // Update receding moon-tide eddies (Level 2 only)
+      const lvlCfg = window.HalcyonConfig.levels[s.level];
+      if (lvlCfg && lvlCfg.eddiesActive && s.eddies) {
+        for (const eddy of s.eddies) {
+          const cycle = (s.time + eddy.offset) % eddy.period;
+          if (cycle < eddy.warnTime) {
+            eddy.phase = "WARNING";
+            eddy.intensity = cycle / eddy.warnTime;
+          } else if (cycle < eddy.warnTime + eddy.activeTime) {
+            eddy.phase = "ACTIVE";
+            eddy.intensity = 1;
+          } else {
+            eddy.phase = "CALM";
+            eddy.intensity = 0;
+          }
+        }
+      }
+
       // Drift ambient particles
       for (const part of s.particles) {
         part.x += part.vx * dt;
