@@ -114,6 +114,18 @@ body {
   backdrop-filter: blur(4px);
 }
 
+.hud-level-btn {
+  pointer-events: auto;
+  cursor: pointer;
+  color: inherit;
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.hud-level-btn:hover {
+  border-color: rgba(216, 155, 82, 0.6);
+  background: rgba(12, 18, 26, 0.78);
+}
+
 .chip-label {
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: clamp(8px, 1vw, 9px);

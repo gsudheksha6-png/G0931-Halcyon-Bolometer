@@ -13,6 +13,7 @@
 
       this.hudTemp = document.getElementById("hud-temp");
       this.hudTide = document.getElementById("hud-tide");
+      this.hudLevel = document.getElementById("hud-level");
 
       this.handleFrame = this.handleFrame.bind(this);
       this.handleKeyDown = this.handleKeyDown.bind(this);
@@ -61,9 +62,21 @@
     handleKeyDown(e) {
       if (e.code === "ArrowLeft" || e.code === "KeyA") this.state.input.left = true;
       if (e.code === "ArrowRight" || e.code === "KeyD") this.state.input.right = true;
+      if (e.code === "Digit1") this.setLevel(1);
+      if (e.code === "Digit2") this.setLevel(2);
       if (e.code === "Space") {
         e.preventDefault();
         this.triggerPulse();
+      }
+    }
+
+    setLevel(level) {
+      const next = level === 2 ? 2 : 1;
+      if (this.state.level === next) return;
+      this.state.level = next;
+      const lvlCfg = window.HalcyonConfig.levels[next];
+      if (this.hudLevel && lvlCfg) {
+        this.hudLevel.textContent = lvlCfg.name.toUpperCase();
       }
     }
 
@@ -162,9 +175,28 @@
       for (const part of s.particles) {
         part.x += part.vx * dt;
         part.y += part.vy * dt;
-        if (part.y < 0) part.y = height * 0.7;
+        if (part.y < 0) part.y = height * 0.78;
         if (part.x < 0) part.x = width;
         if (part.x > width) part.x = 0;
+      }
+
+      // Animate water ripples and spawn ambient / player ripples
+      s.rippleTimer += dt;
+      if (s.rippleTimer > (moveDir !== 0 ? 0.36 : 1.15) && s.ripples.length < 14) {
+        s.rippleTimer = 0;
+        s.ripples.push({
+          x: moveDir !== 0 ? p.x : 180 + Math.random() * 600,
+          y: s.tideLevel + 10 + Math.random() * 54,
+          r: 6,
+          maxR: moveDir !== 0 ? 48 : 66,
+          alpha: moveDir !== 0 ? 0.5 : 0.34,
+        });
+      }
+      for (let i = s.ripples.length - 1; i >= 0; i -= 1) {
+        const rip = s.ripples[i];
+        rip.r += 26 * dt;
+        rip.alpha -= 0.22 * dt;
+        if (rip.r >= rip.maxR || rip.alpha <= 0) s.ripples.splice(i, 1);
       }
 
       // Sync minimal HUD
