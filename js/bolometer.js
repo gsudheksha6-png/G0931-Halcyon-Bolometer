@@ -234,9 +234,13 @@
     const smoothing = 1 - Math.exp(-9.5 * dt);
     rig.aimAngle = normalizeAngleDiff(rig.aimAngle + diff * smoothing);
 
-    // Directional heat detection for hidden sources inside the current level
+    // Directional heat detection & active heat-mapping scan
     const scanRange = rig.radiantActive ? rig.beamLength + 45 : rig.beamLength;
     const coneHalfAngle = rig.radiantActive ? 0.24 : 0.19;
+    const isScanning = Boolean(state.input.scanning);
+    const scanSpeed = rig.radiantActive ? 0.92 : 0.62;
+    let activeTarget = null;
+
     if (state.heatSources) {
       for (const hs of state.heatSources) {
         if (hs.level !== state.level) continue;
@@ -260,12 +264,42 @@
             });
           }
           hs.reveal = Math.min(1, hs.reveal + dt * 2.8);
+
+          // Advance individual scan progress while scanning
+          if (!hs.mapped) {
+            if (isScanning) {
+              hs.scanProgress = Math.min(1, hs.scanProgress + dt * scanSpeed);
+              activeTarget = hs;
+              if (hs.scanProgress >= 1) {
+                hs.mapped = true;
+                state.score += hs.points;
+                state.feedbackTexts.push({
+                  x: hs.x,
+                  y: hs.y - 38,
+                  text: `MAPPED! +${hs.points} PTS`,
+                  color: "#7df2df",
+                  life: 1.8,
+                  maxLife: 1.8,
+                });
+                state.ripples.push({
+                  x: rig.x,
+                  y: state.tideLevel + 18,
+                  r: 10,
+                  maxR: 92,
+                  alpha: 0.7,
+                });
+              }
+            } else {
+              activeTarget = activeTarget || hs;
+            }
+          }
         } else if (hs.detected) {
           // Stay softly visible once discovered
-          hs.reveal = Math.max(0.55, hs.reveal - dt * 0.45);
+          hs.reveal = Math.max(hs.mapped ? 0.85 : 0.55, hs.reveal - dt * 0.45);
         }
       }
     }
+    state.activeScanTarget = activeTarget;
   }
 
   function drawHeatSources(ctx, state) {
@@ -293,14 +327,29 @@
       ctx.fill();
 
       // Pulsing detection ring
-      ctx.strokeStyle = "#ffb36b";
+      ctx.strokeStyle = hs.mapped ? "#7df2df" : "#ffb36b";
       ctx.lineWidth = 1.6;
       ctx.beginPath();
       ctx.arc(hs.x, hs.y, 13 + pulse * 5, 0, Math.PI * 2);
       ctx.stroke();
 
+      // Individual circular scan progress arc
+      if (!hs.mapped && hs.scanProgress > 0) {
+        ctx.strokeStyle = "#7df2df";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(
+          hs.x,
+          hs.y,
+          21,
+          -Math.PI * 0.5,
+          -Math.PI * 0.5 + Math.PI * 2 * hs.scanProgress
+        );
+        ctx.stroke();
+      }
+
       // Core ember diamond
-      ctx.fillStyle = "#fff1c9";
+      ctx.fillStyle = hs.mapped ? "#d8fff8" : "#fff1c9";
       ctx.beginPath();
       ctx.moveTo(hs.x, hs.y - 6);
       ctx.lineTo(hs.x + 5, hs.y);
@@ -312,11 +361,93 @@
       // Thermal readout tag
       ctx.font = "600 9px ui-monospace, SFMono-Regular, Menlo, monospace";
       ctx.textAlign = "center";
-      ctx.fillStyle = "#ffd3a1";
-      ctx.fillText(`${hs.temp.toFixed(1)}°C`, hs.x, hs.y + 24);
+      ctx.fillStyle = hs.mapped ? "#7df2df" : "#ffd3a1";
+      ctx.fillText(
+        hs.mapped ? `✓ ${hs.temp.toFixed(1)}°C` : `${hs.temp.toFixed(1)}°C`,
+        hs.x,
+        hs.y + 24
+      );
 
       ctx.restore();
     }
+  }
+
+  function drawHeatMap(ctx, state) {
+    const mapW = 148;
+    const mapH = 88;
+    const mapX = 960 - mapW - 14;
+    const mapY = 570 - mapH - 14;
+    const scaleX = mapW / 960;
+    const scaleY = mapH / 570;
+
+    ctx.save();
+    // Panel background
+    ctx.fillStyle = "rgba(5, 10, 16, 0.78)";
+    ctx.strokeStyle = "rgba(93, 166, 176, 0.42)";
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.roundRect(mapX, mapY, mapW, mapH, 6);
+    ctx.fill();
+    ctx.stroke();
+
+    // Mini grid
+    ctx.strokeStyle = "rgba(93, 166, 176, 0.14)";
+    ctx.lineWidth = 0.8;
+    ctx.beginPath();
+    ctx.moveTo(mapX, mapY + mapH * 0.5);
+    ctx.lineTo(mapX + mapW, mapY + mapH * 0.5);
+    ctx.moveTo(mapX + mapW * 0.5, mapY);
+    ctx.lineTo(mapX + mapW * 0.5, mapY + mapH);
+    ctx.stroke();
+
+    // Label
+    ctx.font = "600 8px ui-monospace, SFMono-Regular, Menlo, monospace";
+    ctx.fillStyle = "#7f9aa6";
+    ctx.textAlign = "left";
+    ctx.fillText("CHAMBER HEAT MAP", mapX + 7, mapY + 12);
+
+    // Radiant sensor position & beam direction
+    const rig = state.sensorRig;
+    const sx = mapX + rig.x * scaleX;
+    const sy = mapY + (rig.y - 44) * scaleY;
+    ctx.strokeStyle = rig.radiantActive ? "rgba(229, 166, 87, 0.65)" : "rgba(110, 231, 242, 0.55)";
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(sx, sy);
+    ctx.lineTo(sx + Math.cos(rig.aimAngle) * 28, sy + Math.sin(rig.aimAngle) * 28);
+    ctx.stroke();
+    ctx.fillStyle = rig.radiantActive ? "#e5a657" : "#6ee7f2";
+    ctx.beginPath();
+    ctx.arc(sx, sy, 3, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Discovered / mapped heat sources on the map
+    if (state.heatSources) {
+      for (const hs of state.heatSources) {
+        if (hs.level !== state.level || !hs.detected) continue;
+        const hx = mapX + hs.x * scaleX;
+        const hy = mapY + hs.y * scaleY;
+        const glow = ctx.createRadialGradient(hx, hy, 1, hx, hy, hs.mapped ? 10 : 7);
+        if (hs.mapped) {
+          glow.addColorStop(0, "rgba(125, 242, 223, 0.95)");
+          glow.addColorStop(1, "rgba(125, 242, 223, 0)");
+        } else {
+          glow.addColorStop(0, "rgba(255, 160, 82, 0.9)");
+          glow.addColorStop(1, "rgba(255, 100, 40, 0)");
+        }
+        ctx.fillStyle = glow;
+        ctx.beginPath();
+        ctx.arc(hx, hy, hs.mapped ? 10 : 7, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = hs.mapped ? "#e0fff9" : "#ffe0b0";
+        ctx.beginPath();
+        ctx.arc(hx, hy, 2.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    ctx.restore();
   }
 
   function activateNode(state, nodeId) {
@@ -354,6 +485,7 @@
     }
     drawCentralSensor(ctx, rig, state.time);
     drawHeatSources(ctx, state);
+    drawHeatMap(ctx, state);
   }
 
   window.HalcyonBolometer = { update, draw, activateNode };

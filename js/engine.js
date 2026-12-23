@@ -15,6 +15,7 @@
       this.hudTide = document.getElementById("hud-tide");
       this.hudLevel = document.getElementById("hud-level");
       this.hudHeat = document.getElementById("hud-heat");
+      this.hudScore = document.getElementById("hud-score");
       this.dotNodeA = document.getElementById("dot-node-a");
       this.dotNodeB = document.getElementById("dot-node-b");
       this.dotRadiant = document.getElementById("dot-radiant");
@@ -23,6 +24,7 @@
       this.handleKeyDown = this.handleKeyDown.bind(this);
       this.handleKeyUp = this.handleKeyUp.bind(this);
       this.handlePointerDown = this.handlePointerDown.bind(this);
+      this.handlePointerUp = this.handlePointerUp.bind(this);
       this.handlePointerMove = this.handlePointerMove.bind(this);
       this.handleResize = this.handleResize.bind(this);
 
@@ -34,6 +36,7 @@
       window.addEventListener("keydown", this.handleKeyDown);
       window.addEventListener("keyup", this.handleKeyUp);
       window.addEventListener("resize", this.handleResize);
+      window.addEventListener("pointerup", this.handlePointerUp);
       this.canvas.addEventListener("pointerdown", this.handlePointerDown);
       this.canvas.addEventListener("pointermove", this.handlePointerMove);
 
@@ -75,8 +78,10 @@
       if (e.code === "KeyE") {
         window.HalcyonPlayer.triggerInteraction(this.state);
       }
+      if (e.code === "KeyF") this.state.input.scanning = true;
       if (e.code === "Space") {
         e.preventDefault();
+        this.state.input.scanning = true;
         window.HalcyonPlayer.triggerInteraction(this.state);
         this.triggerPulse();
       }
@@ -97,6 +102,7 @@
       if (e.code === "ArrowRight" || e.code === "KeyD") this.state.input.right = false;
       if (e.code === "ArrowUp" || e.code === "KeyW") this.state.input.up = false;
       if (e.code === "ArrowDown" || e.code === "KeyS") this.state.input.down = false;
+      if (e.code === "KeyF" || e.code === "Space") this.state.input.scanning = false;
     }
 
     handlePointerMove(e) {
@@ -105,12 +111,17 @@
       this.state.input.mouseY = ((e.clientY - rect.top) / rect.height) * height;
     }
 
+    handlePointerUp() {
+      this.state.input.scanning = false;
+    }
+
     handlePointerDown(e) {
       const rect = this.canvas.getBoundingClientRect();
       const x = ((e.clientX - rect.left) / rect.width) * width;
       const y = ((e.clientY - rect.top) / rect.height) * height;
       this.state.input.mouseX = x;
       this.state.input.mouseY = y;
+      this.state.input.scanning = true;
       this.state.input.pointerTargetX = Math.max(playerCfg.minX, Math.min(playerCfg.maxX, x));
       this.triggerPulse(x, Math.min(height - 90, this.state.tideLevel - 10));
     }
@@ -205,10 +216,11 @@
       // Sync minimal HUD
       if (this.hudTemp) this.hudTemp.textContent = `${s.temperature.toFixed(1)}°C`;
       if (this.hudTide) this.hudTide.textContent = s.tidePhase;
+      if (this.hudScore) this.hudScore.textContent = `${s.score}`;
       if (this.hudHeat && s.heatSources) {
         const lvlSources = s.heatSources.filter((h) => h.level === s.level);
-        const found = lvlSources.filter((h) => h.detected).length;
-        this.hudHeat.textContent = `${found}/${lvlSources.length}`;
+        const mapped = lvlSources.filter((h) => h.mapped).length;
+        this.hudHeat.textContent = `${mapped}/${lvlSources.length}`;
       }
       if (s.sensorRig) {
         const [nodeA, nodeB] = s.sensorRig.nodes;
