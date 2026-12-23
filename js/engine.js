@@ -1,0 +1,256 @@
+(() => {
+  const { width, height, maxDelta, waterLevelBase, player: playerCfg, bolometer: boloCfg, palette } =
+    window.HalcyonConfig;
+
+  class HalcyonEngine {
+    constructor(canvas) {
+      this.canvas = canvas;
+      this.ctx = canvas.getContext("2d");
+      this.state = window.createInitialState();
+      this.running = false;
+      this.lastTimestamp = 0;
+      this.rafId = null;
+
+      this.hudTemp = document.getElementById("hud-temp");
+      this.hudTide = document.getElementById("hud-tide");
+
+      this.handleFrame = this.handleFrame.bind(this);
+      this.handleKeyDown = this.handleKeyDown.bind(this);
+      this.handleKeyUp = this.handleKeyUp.bind(this);
+      this.handlePointerDown = this.handlePointerDown.bind(this);
+      this.handleResize = this.handleResize.bind(this);
+
+      this.bindEvents();
+      this.handleResize();
+    }
+
+    bindEvents() {
+      window.addEventListener("keydown", this.handleKeyDown);
+      window.addEventListener("keyup", this.handleKeyUp);
+      window.addEventListener("resize", this.handleResize);
+      this.canvas.addEventListener("pointerdown", this.handlePointerDown);
+
+      const touchControls = document.getElementById("touch-controls");
+      if (touchControls) {
+        touchControls.querySelectorAll("[data-action]").forEach((btn) => {
+          const action = btn.getAttribute("data-action");
+          const setActive = (active) => {
+            if (action === "left") this.state.input.left = active;
+            if (action === "right") this.state.input.right = active;
+            if (action === "pulse" && active) this.triggerPulse();
+          };
+          btn.addEventListener("pointerdown", (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            setActive(true);
+          });
+          btn.addEventListener("pointerup", () => setActive(false));
+          btn.addEventListener("pointercancel", () => setActive(false));
+          btn.addEventListener("pointerleave", () => setActive(false));
+        });
+      }
+    }
+
+    handleResize() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      this.canvas.width = width * dpr;
+      this.canvas.height = height * dpr;
+      this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    handleKeyDown(e) {
+      if (e.code === "ArrowLeft" || e.code === "KeyA") this.state.input.left = true;
+      if (e.code === "ArrowRight" || e.code === "KeyD") this.state.input.right = true;
+      if (e.code === "Space") {
+        e.preventDefault();
+        this.triggerPulse();
+      }
+    }
+
+    handleKeyUp(e) {
+      if (e.code === "ArrowLeft" || e.code === "KeyA") this.state.input.left = false;
+      if (e.code === "ArrowRight" || e.code === "KeyD") this.state.input.right = false;
+    }
+
+    handlePointerDown(e) {
+      const rect = this.canvas.getBoundingClientRect();
+      const x = ((e.clientX - rect.left) / rect.width) * width;
+      this.state.input.pointerTargetX = Math.max(playerCfg.minX, Math.min(playerCfg.maxX, x));
+      this.triggerPulse(x, Math.min(height - 90, this.state.tideLevel - 10));
+    }
+
+    triggerPulse(x = this.state.player.x, y = this.state.player.y - 26) {
+      const b = this.state.bolometer;
+      if (b.cooldown > 0) return;
+      b.activePulse = 1.0;
+      b.pulseX = x;
+      b.pulseY = y;
+      b.cooldown = boloCfg.cooldown;
+    }
+
+    start() {
+      if (this.running) return;
+      this.running = true;
+      this.lastTimestamp = performance.now();
+      this.rafId = requestAnimationFrame(this.handleFrame);
+    }
+
+    stop() {
+      this.running = false;
+      if (this.rafId !== null) cancelAnimationFrame(this.rafId);
+    }
+
+    handleFrame(timestamp) {
+      if (!this.running) return;
+      const dt = Math.min((timestamp - this.lastTimestamp) / 1000, maxDelta);
+      this.lastTimestamp = timestamp;
+
+      this.update(dt);
+      this.render();
+
+      this.rafId = requestAnimationFrame(this.handleFrame);
+    }
+
+    update(dt) {
+      const s = this.state;
+      s.time += dt;
+
+      // Gentle breathing tide cycle
+      const tideWave = Math.sin(s.time * 0.35);
+      s.tideLevel = waterLevelBase + tideWave * 8;
+      s.tidePhase = tideWave > 0.35 ? "RISING" : tideWave < -0.35 ? "LOW" : "STILL";
+
+      // Player horizontal movement (keyboard or tap-to-move)
+      const p = s.player;
+      let moveDir = 0;
+      if (s.input.left) {
+        moveDir -= 1;
+        s.input.pointerTargetX = null;
+      }
+      if (s.input.right) {
+        moveDir += 1;
+        s.input.pointerTargetX = null;
+      }
+      if (moveDir === 0 && s.input.pointerTargetX !== null) {
+        const dx = s.input.pointerTargetX - p.x;
+        if (Math.abs(dx) > 6) moveDir = Math.sign(dx);
+        else s.input.pointerTargetX = null;
+      }
+
+      p.vx = moveDir * playerCfg.speed;
+      p.x = Math.max(playerCfg.minX, Math.min(playerCfg.maxX, p.x + p.vx * dt));
+      if (moveDir !== 0) p.facing = moveDir;
+
+      // Subtle wading bob
+      p.bobOffset = Math.sin(s.time * (moveDir !== 0 ? 7.5 : 2.2)) * (moveDir !== 0 ? 2.5 : 1.1);
+      p.y = s.tideLevel - 20 + p.bobOffset;
+      p.wading = s.tideLevel < p.y + 24;
+
+      // Bolometer pulse & ambient temperature reading
+      const b = s.bolometer;
+      if (b.cooldown > 0) b.cooldown = Math.max(0, b.cooldown - dt);
+      if (b.activePulse > 0) {
+        b.activePulse = Math.max(0, b.activePulse - dt / boloCfg.pulseDuration);
+      }
+      s.temperature =
+        boloCfg.baseTemp +
+        Math.sin(s.time * 0.8) * 0.3 +
+        b.activePulse * 6.8 +
+        Math.abs(p.x - 480) * -0.002;
+
+      // Drift ambient particles
+      for (const part of s.particles) {
+        part.x += part.vx * dt;
+        part.y += part.vy * dt;
+        if (part.y < 0) part.y = height * 0.7;
+        if (part.x < 0) part.x = width;
+        if (part.x > width) part.x = 0;
+      }
+
+      // Sync minimal HUD
+      if (this.hudTemp) this.hudTemp.textContent = `${s.temperature.toFixed(1)}°C`;
+      if (this.hudTide) this.hudTide.textContent = s.tidePhase;
+    }
+
+    drawPlayer(ctx) {
+      const { player, bolometer, time } = this.state;
+      const x = player.x;
+      const y = player.y;
+      const dir = player.facing;
+
+      // Bolometer warm aura around lantern
+      const lanternX = x + dir * 18;
+      const lanternY = y - 16 + Math.sin(time * 3.1) * 1.4;
+      const auraRadius = 92 + bolometer.activePulse * 64;
+      const aura = ctx.createRadialGradient(lanternX, lanternY, 4, lanternX, lanternY, auraRadius);
+      aura.addColorStop(0, "rgba(226, 162, 83, 0.38)");
+      aura.addColorStop(0.45, palette.amberGlow);
+      aura.addColorStop(1, "rgba(226, 162, 83, 0)");
+      ctx.fillStyle = aura;
+      ctx.beginPath();
+      ctx.arc(lanternX, lanternY, auraRadius, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Cloaked explorer silhouette
+      ctx.save();
+      ctx.translate(x, y);
+
+      // Cloak body
+      ctx.fillStyle = "#0e1318";
+      ctx.beginPath();
+      ctx.moveTo(-11, 20);
+      ctx.lineTo(-9, -20);
+      ctx.lineTo(0, -34);
+      ctx.lineTo(10, -20);
+      ctx.lineTo(12, 20);
+      ctx.closePath();
+      ctx.fill();
+
+      // Brass shoulder rim highlight
+      ctx.strokeStyle = "rgba(226, 162, 83, 0.45)";
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(dir * 2, -26);
+      ctx.lineTo(dir * 9, -16);
+      ctx.stroke();
+
+      // Hooded head
+      ctx.fillStyle = "#161d24";
+      ctx.beginPath();
+      ctx.arc(0, -34, 8, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Extended arm holding the bolometer lantern
+      ctx.strokeStyle = "#1e2730";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(dir * 6, -16);
+      ctx.lineTo(dir * 18, -16);
+      ctx.stroke();
+
+      ctx.restore();
+
+      // Glowing Halcyon Bolometer lantern core
+      ctx.fillStyle = "#ffe2b0";
+      ctx.beginPath();
+      ctx.arc(lanternX, lanternY, 4.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = palette.amber;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc(lanternX, lanternY, 6.2, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    render() {
+      const ctx = this.ctx;
+      ctx.clearRect(0, 0, width, height);
+
+      window.HalcyonEnvironment.drawBackground(ctx, this.state);
+      this.drawPlayer(ctx);
+      window.HalcyonEnvironment.drawForeground(ctx, this.state);
+    }
+  }
+
+  window.HalcyonEngine = HalcyonEngine;
+})();
