@@ -238,8 +238,15 @@
     const scanRange = rig.radiantActive ? rig.beamLength + 45 : rig.beamLength;
     const coneHalfAngle = rig.radiantActive ? 0.24 : 0.19;
     const hasCoreCharge = state.batteries ? state.batteries.core > 0.5 : true;
-    const isScanning = Boolean(state.input.scanning) && hasCoreCharge;
-    const scanSpeed = rig.radiantActive ? 0.92 : 0.62;
+    const onlineNodes = rig.nodes.filter((n) => n.status === "ONLINE").length;
+    const totalNodes = rig.nodes.length;
+    const canScanLevel = state.level === 1 || onlineNodes >= 2;
+    const isScanning = Boolean(state.input.scanning) && hasCoreCharge && canScanLevel;
+    const scanSpeed = rig.radiantActive
+      ? 0.98
+      : state.level === 2
+      ? 0.42 + (onlineNodes / Math.max(1, totalNodes)) * 0.35
+      : 0.62;
     let activeTarget = null;
 
     // Drain CORE battery while scanning (higher demand in Level 2)

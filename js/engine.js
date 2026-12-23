@@ -35,6 +35,7 @@
       this.dotNodeA = document.getElementById("dot-node-a");
       this.dotNodeB = document.getElementById("dot-node-b");
       this.dotRadiant = document.getElementById("dot-radiant");
+      this.hudSensors = document.getElementById("hud-sensors");
 
       this.handleFrame = this.handleFrame.bind(this);
       this.handleKeyDown = this.handleKeyDown.bind(this);
@@ -314,9 +315,14 @@
         if (this.objectiveText) {
           const remaining = lvlSources.length - mapped;
           const allMapped = remaining === 0 && lvlSources.length > 0;
-          this.objectiveText.textContent = allMapped
-            ? `${window.HalcyonConfig.levels[s.level].name} complete!`
-            : `Map heat sources (${mapped}/${lvlSources.length} · ${remaining} left)`;
+          const onlineNodes = s.sensorRig ? s.sensorRig.nodes.filter((n) => n.status === "ONLINE").length : 0;
+          if (allMapped) {
+            this.objectiveText.textContent = `${window.HalcyonConfig.levels[s.level].name} complete!`;
+          } else if (s.level === 2 && onlineNodes < 2) {
+            this.objectiveText.textContent = `Sync at least 2 sensor nodes (${onlineNodes}/4) to unlock scan`;
+          } else {
+            this.objectiveText.textContent = `Map heat sources (${mapped}/${lvlSources.length} · ${remaining} left)`;
+          }
         }
 
         // Update sensor alignment & scanning progress bar
@@ -365,11 +371,18 @@
           this.gaugeAux.classList.toggle("charging", recharging && auxPct < 100);
         }
       }
-      if (s.sensorRig) {
-        const [nodeA, nodeB] = s.sensorRig.nodes;
-        if (this.dotNodeA && nodeA) this.dotNodeA.classList.toggle("online", nodeA.status === "ONLINE");
-        if (this.dotNodeB && nodeB) this.dotNodeB.classList.toggle("online", nodeB.status === "ONLINE");
-        if (this.dotRadiant) this.dotRadiant.classList.toggle("radiant-online", s.sensorRig.radiantActive);
+      if (s.sensorRig && this.hudSensors) {
+        const nodes = s.sensorRig.nodes;
+        const key = `${s.level}:${nodes.map((n) => (n.status === "ONLINE" ? "1" : "0")).join("")}:${s.sensorRig.radiantActive ? "1" : "0"}`;
+        if (this._lastSensorKey !== key) {
+          this._lastSensorKey = key;
+          const letters = ["A", "B", "C", "D"];
+          const dots = nodes
+            .map((n, i) => `<span class="sensor-dot${n.status === "ONLINE" ? " online" : ""}">${letters[i] || i + 1}</span>`)
+            .join("");
+          const rad = `<span class="sensor-dot${s.sensorRig.radiantActive ? " radiant-online" : ""}">R</span>`;
+          this.hudSensors.innerHTML = dots + rad;
+        }
       }
     }
 
