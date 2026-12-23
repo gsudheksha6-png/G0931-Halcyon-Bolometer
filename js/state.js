@@ -96,6 +96,11 @@
       bobOffset: 0,
       lanternEnergy: 1.0,
       health: 100,
+      dashTimer: 0,
+      dashCooldown: 0,
+      dashDirX: 1,
+      dashDirY: 0,
+      dashTrail: [],
     },
     bolometer: {
       activePulse: 0,

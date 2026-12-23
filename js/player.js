@@ -69,14 +69,52 @@
       inputY /= mag;
     }
 
-    // Smooth acceleration & friction
-    const accel = 980;
-    const friction = 820;
-    const targetVx = inputX * cfg.speed;
-    const targetVy = inputY * (cfg.speed * 0.45);
+    // Smooth acceleration & friction (or high-speed dash burst)
+    if (p.dashCooldown > 0) p.dashCooldown = Math.max(0, p.dashCooldown - dt);
 
-    p.vx += (targetVx - p.vx) * Math.min(1, (inputX !== 0 ? accel : friction) * dt / cfg.speed);
-    p.vy += (targetVy - p.vy) * Math.min(1, (inputY !== 0 ? accel : friction) * dt / cfg.speed);
+    if (p.dashTimer > 0) {
+      p.dashTimer = Math.max(0, p.dashTimer - dt);
+      p.vx = p.dashDirX * cfg.speed * 2.85;
+      p.vy = p.dashDirY * cfg.speed * 1.15;
+
+      // Drain both CORE and AUX batteries during active dash
+      if (state.batteries) {
+        state.batteries.core = Math.max(0, state.batteries.core - dt * 52);
+        state.batteries.aux = Math.max(0, state.batteries.aux - dt * 52);
+      }
+
+      // Record glowing movement trail afterimage
+      p.dashTrail.push({ x: p.x, y: p.y, dir: p.facing, alpha: 0.72 });
+      if (p.dashTrail.length > 10) p.dashTrail.shift();
+
+      // Emit dash energy particles
+      if (state.particles.length < 72) {
+        state.particles.push({
+          x: p.x - p.dashDirX * 12,
+          y: p.y - 10 + (Math.random() - 0.5) * 26,
+          r: 1.8 + Math.random() * 2,
+          vx: -p.dashDirX * (35 + Math.random() * 35),
+          vy: (Math.random() - 0.5) * 22,
+          alpha: 0.85,
+          phase: Math.random() * Math.PI * 2,
+          tint: "teal",
+        });
+      }
+    } else {
+      const accel = 980;
+      const friction = 820;
+      const targetVx = inputX * cfg.speed;
+      const targetVy = inputY * (cfg.speed * 0.45);
+
+      p.vx += (targetVx - p.vx) * Math.min(1, (inputX !== 0 ? accel : friction) * dt / cfg.speed);
+      p.vy += (targetVy - p.vy) * Math.min(1, (inputY !== 0 ? accel : friction) * dt / cfg.speed);
+    }
+
+    // Fade existing dash trail
+    for (let i = p.dashTrail.length - 1; i >= 0; i -= 1) {
+      p.dashTrail[i].alpha -= dt * 3.2;
+      if (p.dashTrail[i].alpha <= 0) p.dashTrail.splice(i, 1);
+    }
 
     if (Math.abs(p.vx) < 2) p.vx = 0;
     if (Math.abs(p.vy) < 2) p.vy = 0;
@@ -129,6 +167,44 @@
       ft.life -= dt;
       if (ft.life <= 0) state.feedbackTexts.splice(i, 1);
     }
+  }
+
+  function triggerDash(state) {
+    const p = state.player;
+    if (p.dashTimer > 0 || p.dashCooldown > 0) return false;
+
+    const bat = state.batteries;
+    if (bat && (bat.core < 12 || bat.aux < 12)) {
+      state.feedbackTexts.push({
+        x: p.x,
+        y: p.y - 48,
+        text: "LOW ENERGY FOR DASH",
+        color: "#ff7070",
+        life: 0.9,
+        maxLife: 0.9,
+      });
+      return false;
+    }
+
+    const inp = state.input;
+    let dx = (inp.right ? 1 : 0) - (inp.left ? 1 : 0);
+    let dy = (inp.down ? 1 : 0) - (inp.up ? 1 : 0);
+    if (dx === 0 && dy === 0) dx = p.facing || 1;
+    const mag = Math.hypot(dx, dy) || 1;
+    p.dashDirX = dx / mag;
+    p.dashDirY = dy / mag;
+    if (dx !== 0) p.facing = Math.sign(dx);
+
+    p.dashTimer = 0.22;
+    p.dashCooldown = 1.2;
+    state.ripples.push({
+      x: p.x,
+      y: Math.max(state.tideLevel + 6, p.y + 18),
+      r: 8,
+      maxR: 60,
+      alpha: 0.65,
+    });
+    return true;
   }
 
   function triggerInteraction(state) {
@@ -227,6 +303,26 @@
     ctx.arc(rigX, rigY, auraRadius, 0, Math.PI * 2);
     ctx.fill();
 
+    // Glowing dash movement afterimage trails
+    if (p.dashTrail && p.dashTrail.length > 0) {
+      for (const ghost of p.dashTrail) {
+        ctx.save();
+        ctx.translate(ghost.x, ghost.y);
+        ctx.scale(ghost.dir, 1);
+        ctx.globalAlpha = ghost.alpha * 0.55;
+        ctx.fillStyle = palette.bioTeal;
+        ctx.beginPath();
+        ctx.moveTo(-12, 18);
+        ctx.lineTo(-9, -18);
+        ctx.lineTo(0, -32);
+        ctx.lineTo(10, -18);
+        ctx.lineTo(11, 18);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+
     // Draw explorer body
     ctx.save();
     ctx.translate(x, y);
@@ -312,5 +408,5 @@
     }
   }
 
-  window.HalcyonPlayer = { update, draw, triggerInteraction };
+  window.HalcyonPlayer = { update, draw, triggerInteraction, triggerDash };
 })();
