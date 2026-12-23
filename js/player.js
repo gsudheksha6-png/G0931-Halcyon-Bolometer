@@ -2,6 +2,61 @@
   const { player: cfg, palette } = window.HalcyonConfig;
 
   const INTERACT_RANGE = 68;
+  const PLAYER_RADIUS = 13;
+
+  function getColliders(state) {
+    const colliders = [];
+
+    // Central bolometer tripod & sensor nodes
+    if (state.sensorRig) {
+      colliders.push({ x: state.sensorRig.x, y: state.sensorRig.y - 6, r: 22, label: "Radiant Rig" });
+      for (const node of state.sensorRig.nodes) {
+        colliders.push({ x: node.x, y: node.y - 6, r: 17, label: node.label });
+      }
+    }
+
+    // Mystical crystal spires
+    if (state.crystals) {
+      for (const c of state.crystals) {
+        colliders.push({ x: c.x, y: c.y - 8, r: 14 * c.scale, label: "Crystal" });
+      }
+    }
+
+    return colliders;
+  }
+
+  function resolveCollisions(state, p) {
+    const colliders = getColliders(state);
+    let hit = null;
+
+    for (const col of colliders) {
+      const dx = p.x - col.x;
+      const dy = p.depthY - col.y;
+      const minDist = PLAYER_RADIUS + col.r;
+      const dist = Math.hypot(dx, dy);
+
+      if (dist < minDist && dist > 0.0001) {
+        const push = minDist - dist;
+        const nx = dx / dist;
+        const ny = dy / dist;
+        p.x += nx * push;
+        p.depthY += ny * push;
+        hit = { x: col.x + nx * col.r, y: col.y + ny * col.r, label: col.label };
+      }
+    }
+
+    // Subtle visual ripple feedback when bumping an obstacle (throttled)
+    if (hit && (p.bumpCooldown || 0) <= 0) {
+      p.bumpCooldown = 0.45;
+      state.ripples.push({
+        x: hit.x,
+        y: Math.max(state.tideLevel + 6, hit.y + 10),
+        r: 4,
+        maxR: 26,
+        alpha: 0.45,
+      });
+    }
+  }
 
   function getInteractables(state) {
     const items = [];
@@ -119,11 +174,18 @@
     if (Math.abs(p.vx) < 2) p.vx = 0;
     if (Math.abs(p.vy) < 2) p.vy = 0;
 
-    // Apply movement with strict playable boundaries
+    // Apply movement with strict playable boundaries and solid obstacle collisions
+    if (p.bumpCooldown > 0) p.bumpCooldown = Math.max(0, p.bumpCooldown - dt);
     const minY = state.tideLevel - 46;
     const maxY = state.tideLevel + 28;
     p.x = Math.max(cfg.minX, Math.min(cfg.maxX, p.x + p.vx * dt));
     p.depthY = Math.max(minY, Math.min(maxY, (p.depthY ?? state.tideLevel - 16) + p.vy * dt));
+
+    resolveCollisions(state, p);
+
+    // Re-clamp to playable boundaries after collision push-out
+    p.x = Math.max(cfg.minX, Math.min(cfg.maxX, p.x));
+    p.depthY = Math.max(minY, Math.min(maxY, p.depthY));
 
     // Facing direction
     if (inputX > 0.05) p.facing = 1;
