@@ -584,6 +584,58 @@
     }
   }
 
+  function drawMoonTideEddies(ctx, state) {
+    const lvlCfg = window.HalcyonConfig.levels[state.level];
+    if (!lvlCfg || !lvlCfg.eddiesActive || !state.eddies) return;
+
+    const { time } = state;
+    for (const eddy of state.eddies) {
+      if (eddy.phase === "CALM") continue;
+
+      ctx.save();
+      if (eddy.phase === "WARNING") {
+        const blink = 0.45 + 0.45 * Math.sin(time * 12);
+        ctx.strokeStyle = `rgba(255, 118, 118, ${blink})`;
+        ctx.lineWidth = 2;
+        ctx.setLineDash([6, 5]);
+        ctx.beginPath();
+        ctx.ellipse(eddy.x, eddy.y + 4, eddy.r, eddy.r * 0.38, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.font = "700 9px ui-monospace, SFMono-Regular, Menlo, monospace";
+        ctx.textAlign = "center";
+        ctx.fillStyle = `rgba(255, 160, 140, ${blink})`;
+        ctx.fillText("⚠ EDDY SURGE", eddy.x, eddy.y - 16);
+      } else if (eddy.phase === "ACTIVE") {
+        const pulse = 0.78 + 0.22 * Math.sin(time * 5);
+        // Dark swirling vortex core
+        const grad = ctx.createRadialGradient(eddy.x, eddy.y + 2, 4, eddy.x, eddy.y + 2, eddy.r + 6);
+        grad.addColorStop(0, "rgba(8, 12, 26, 0.92)");
+        grad.addColorStop(0.65, `rgba(155, 130, 212, ${0.55 * pulse})`);
+        grad.addColorStop(1, "rgba(79, 224, 207, 0)");
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.ellipse(eddy.x, eddy.y + 4, eddy.r + 6, (eddy.r + 6) * 0.42, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Spinning spiral arms
+        ctx.translate(eddy.x, eddy.y + 4);
+        ctx.scale(1, 0.42);
+        ctx.rotate(time * 3.8);
+        ctx.strokeStyle = "rgba(180, 232, 255, 0.72)";
+        ctx.lineWidth = 2;
+        for (let i = 0; i < 3; i += 1) {
+          ctx.rotate((Math.PI * 2) / 3);
+          ctx.beginPath();
+          ctx.arc(10, 0, eddy.r * 0.52, 0, Math.PI * 1.15);
+          ctx.stroke();
+        }
+      }
+      ctx.restore();
+    }
+  }
+
   window.HalcyonEnvironment = {
     drawBackground(ctx, state) {
       const cached = backdropCache.get(state.level) || buildStaticBackdrop(state.level);
@@ -595,6 +647,7 @@
       drawGlowStones(ctx, state);
       drawRechargeZones(ctx, state);
       drawLevelObstacles(ctx, state);
+      drawMoonTideEddies(ctx, state);
     },
     drawForeground(ctx, state) {
       drawBioluminescentFlora(ctx, state);

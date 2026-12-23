@@ -21,6 +21,16 @@
       for (const ob of levelObs) colliders.push(ob);
     }
 
+    // Active receding moon-tide eddies (Level 2 only)
+    const lvlCfg = window.HalcyonConfig.levels[state.level];
+    if (lvlCfg && lvlCfg.eddiesActive && state.eddies) {
+      for (const eddy of state.eddies) {
+        if (eddy.phase === "ACTIVE") {
+          colliders.push({ x: eddy.x, y: eddy.y, r: eddy.r * 0.9, label: "Moon-Tide Eddy" });
+        }
+      }
+    }
+
     // Mystical crystal spires
     if (state.crystals) {
       for (const c of state.crystals) {

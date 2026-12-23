@@ -162,6 +162,10 @@
         { x: 480, y: 344, r: 16, label: "Sunken Spire" },
       ],
     },
+    eddies: [
+      { id: "eddy-west", x: 316, y: 392, r: 34, offset: 0, period: 11, warnTime: 2.2, activeTime: 4.2, phase: "CALM", intensity: 0 },
+      { id: "eddy-east", x: 644, y: 392, r: 34, offset: 5.5, period: 11, warnTime: 2.2, activeTime: 4.2, phase: "CALM", intensity: 0 },
+    ],
     heatSources: [
       { id: "hs-1", level: 1, label: "Thermal Vent", x: 56, y: 312, temp: 18.4, points: 250, detected: false, mapped: false, scanProgress: 0, reveal: 0 },
       { id: "hs-2", level: 1, label: "Ember Rift", x: 162, y: 268, temp: 14.2, points: 200, detected: false, mapped: false, scanProgress: 0, reveal: 0 },
