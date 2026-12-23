@@ -242,9 +242,10 @@
     const scanSpeed = rig.radiantActive ? 0.92 : 0.62;
     let activeTarget = null;
 
-    // Drain CORE battery while scanning
+    // Drain CORE battery while scanning (higher demand in Level 2)
     if (state.batteries && isScanning) {
-      state.batteries.core = Math.max(0, state.batteries.core - dt * 16);
+      const scanDrain = state.level === 2 ? 22 : 16;
+      state.batteries.core = Math.max(0, state.batteries.core - dt * scanDrain);
     }
 
     if (state.heatSources) {

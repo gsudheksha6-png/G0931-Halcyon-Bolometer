@@ -148,10 +148,11 @@
       p.vx = p.dashDirX * cfg.speed * 2.85;
       p.vy = p.dashDirY * cfg.speed * 1.15;
 
-      // Drain both CORE and AUX batteries during active dash
+      // Drain both CORE and AUX batteries during active dash (faster in Level 2)
       if (state.batteries) {
-        state.batteries.core = Math.max(0, state.batteries.core - dt * 52);
-        state.batteries.aux = Math.max(0, state.batteries.aux - dt * 52);
+        const drainRate = state.level === 2 ? 78 : 52;
+        state.batteries.core = Math.max(0, state.batteries.core - dt * drainRate);
+        state.batteries.aux = Math.max(0, state.batteries.aux - dt * drainRate);
       }
 
       // Record glowing movement trail afterimage
@@ -252,11 +253,12 @@
     if (p.dashTimer > 0 || p.dashCooldown > 0) return false;
 
     const bat = state.batteries;
-    if (bat && (bat.core < 12 || bat.aux < 12)) {
+    const minDashEnergy = state.level === 2 ? 22 : 12;
+    if (bat && (bat.core < minDashEnergy || bat.aux < minDashEnergy)) {
       state.feedbackTexts.push({
         x: p.x,
         y: p.y - 48,
-        text: "LOW ENERGY FOR DASH",
+        text: `NEED ${minDashEnergy}% ENERGY`,
         color: "#ff7070",
         life: 0.9,
         maxLife: 0.9,

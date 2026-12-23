@@ -81,8 +81,8 @@
     rechargeZones: [
       { id: "rz-1", level: 1, x: 168, y: 392, r: 46, label: "CHARGE PAD" },
       { id: "rz-2", level: 1, x: 786, y: 392, r: 46, label: "CHARGE PAD" },
-      { id: "rz-3", level: 2, x: 204, y: 392, r: 46, label: "LEY WELL" },
-      { id: "rz-4", level: 2, x: 758, y: 392, r: 46, label: "LEY WELL" },
+      { id: "rz-3", level: 2, x: 132, y: 392, r: 42, label: "LEY WELL" },
+      { id: "rz-4", level: 2, x: 828, y: 392, r: 42, label: "LEY WELL" },
     ],
     player: {
       x: player.startX,

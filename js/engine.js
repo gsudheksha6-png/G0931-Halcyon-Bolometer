@@ -298,7 +298,7 @@
         } else if (p.dashCooldown > 0) {
           this.hudDash.textContent = `${p.dashCooldown.toFixed(1)}s`;
           this.hudDash.style.color = "#7f8c94";
-        } else if (bat && (bat.core < 12 || bat.aux < 12)) {
+        } else if (bat && (bat.core < (s.level === 2 ? 22 : 12) || bat.aux < (s.level === 2 ? 22 : 12))) {
           this.hudDash.textContent = "LOW PWR";
           this.hudDash.style.color = "#ff7070";
         } else {
