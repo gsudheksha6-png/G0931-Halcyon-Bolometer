@@ -105,5 +105,15 @@
     glowStones: createGlowStones(),
     ripples: createInitialRipples(),
     rippleTimer: 0,
+    sensorRig: {
+      x: 480,
+      y: 386,
+      status: "STANDBY",
+      radiantActive: false,
+      nodes: [
+        { id: "node-a", label: "NODE A", x: 248, y: 382, status: "STANDBY", energy: 0.25 },
+        { id: "node-b", label: "NODE B", x: 712, y: 384, status: "STANDBY", energy: 0.25 },
+      ],
+    },
   });
 })();

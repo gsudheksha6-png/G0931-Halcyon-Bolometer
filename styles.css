@@ -126,6 +126,40 @@ body {
   background: rgba(12, 18, 26, 0.78);
 }
 
+.hud-sensors {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+}
+
+.sensor-dot {
+  display: inline-grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 3px;
+  font-size: 9px;
+  font-weight: 700;
+  color: #7f8c94;
+  background: rgba(15, 22, 30, 0.85);
+  border: 1px solid rgba(127, 140, 148, 0.35);
+  transition: all 0.25s ease;
+}
+
+.sensor-dot.online {
+  color: #061214;
+  background: #4fe0cf;
+  border-color: #9bf7eb;
+  box-shadow: 0 0 8px rgba(79, 224, 207, 0.55);
+}
+
+.sensor-dot.radiant-online {
+  color: #161006;
+  background: #e5a657;
+  border-color: #ffe3ad;
+  box-shadow: 0 0 10px rgba(229, 166, 87, 0.65);
+}
+
 .chip-label {
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: clamp(8px, 1vw, 9px);

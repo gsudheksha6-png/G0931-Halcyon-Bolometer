@@ -14,6 +14,9 @@
       this.hudTemp = document.getElementById("hud-temp");
       this.hudTide = document.getElementById("hud-tide");
       this.hudLevel = document.getElementById("hud-level");
+      this.dotNodeA = document.getElementById("dot-node-a");
+      this.dotNodeB = document.getElementById("dot-node-b");
+      this.dotRadiant = document.getElementById("dot-radiant");
 
       this.handleFrame = this.handleFrame.bind(this);
       this.handleKeyDown = this.handleKeyDown.bind(this);
@@ -143,6 +146,7 @@
 
       // Update explorer movement, animations, boundaries, and interactions
       window.HalcyonPlayer.update(s, dt);
+      if (window.HalcyonBolometer) window.HalcyonBolometer.update(s, dt);
       const p = s.player;
       const moveDir = p.isMoving ? p.facing : 0;
 
@@ -189,6 +193,12 @@
       // Sync minimal HUD
       if (this.hudTemp) this.hudTemp.textContent = `${s.temperature.toFixed(1)}°C`;
       if (this.hudTide) this.hudTide.textContent = s.tidePhase;
+      if (s.sensorRig) {
+        const [nodeA, nodeB] = s.sensorRig.nodes;
+        if (this.dotNodeA && nodeA) this.dotNodeA.classList.toggle("online", nodeA.status === "ONLINE");
+        if (this.dotNodeB && nodeB) this.dotNodeB.classList.toggle("online", nodeB.status === "ONLINE");
+        if (this.dotRadiant) this.dotRadiant.classList.toggle("radiant-online", s.sensorRig.radiantActive);
+      }
     }
 
     drawPlayer(ctx) {
@@ -266,6 +276,7 @@
       ctx.clearRect(0, 0, width, height);
 
       window.HalcyonEnvironment.drawBackground(ctx, this.state);
+      if (window.HalcyonBolometer) window.HalcyonBolometer.draw(ctx, this.state);
       window.HalcyonPlayer.draw(ctx, this.state);
       window.HalcyonEnvironment.drawForeground(ctx, this.state);
     }

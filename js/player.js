@@ -5,6 +5,19 @@
 
   function getInteractables(state) {
     const items = [];
+    if (state.sensorRig) {
+      for (const node of state.sensorRig.nodes) {
+        items.push({
+          id: node.id,
+          type: "node",
+          x: node.x,
+          y: node.y - 26,
+          label: node.status === "ONLINE" ? `${node.label} OK` : `Sync ${node.label}`,
+          color: node.status === "ONLINE" ? palette.bioTeal : palette.amber,
+          deltaTemp: 3.4,
+        });
+      }
+    }
     for (const c of state.crystals) {
       items.push({
         id: `crystal-${c.x}`,
@@ -130,10 +143,14 @@
       maxTimer: 0.75,
     };
 
+    if (target.type === "node" && window.HalcyonBolometer) {
+      window.HalcyonBolometer.activateNode(state, target.id);
+    }
+
     state.feedbackTexts.push({
       x: target.x,
       y: target.y - 26,
-      text: `${target.label} +${target.deltaTemp.toFixed(1)}°C`,
+      text: target.type === "node" ? `${target.id.toUpperCase()} ONLINE` : `${target.label} +${target.deltaTemp.toFixed(1)}°C`,
       color: target.color,
       life: 1.15,
       maxLife: 1.15,
