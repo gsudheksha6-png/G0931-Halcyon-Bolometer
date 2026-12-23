@@ -1,0 +1,200 @@
+:root {
+  --bg-abyss: #05080c;
+  --bg-slate: #0b1118;
+  --frame-brass: #4c4235;
+  --frame-glow: rgba(45, 92, 108, 0.22);
+  --text-main: #d9d4c7;
+  --text-muted: #7f8c94;
+  --accent-amber: #d89b52;
+  --accent-teal: #5da6b0;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  background: radial-gradient(circle at 50% 25%, #0e1620 0%, var(--bg-abyss) 70%);
+  color: var(--text-main);
+  font-family: Georgia, "Times New Roman", serif;
+  overflow: hidden;
+  -webkit-user-select: none;
+  user-select: none;
+  touch-action: manipulation;
+}
+
+.game-shell {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(8px, 2vw, 24px);
+  gap: 10px;
+}
+
+.canvas-frame {
+  position: relative;
+  width: min(960px, 100%, calc((100dvh - 70px) * (960 / 570)));
+  aspect-ratio: 960 / 570;
+  background: var(--bg-slate);
+  border: 1px solid var(--frame-brass);
+  border-radius: 6px;
+  box-shadow:
+    0 24px 64px rgba(0, 0, 0, 0.78),
+    0 0 0 1px rgba(216, 155, 82, 0.14) inset,
+    0 0 42px var(--frame-glow);
+  overflow: hidden;
+}
+
+#game-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: crosshair;
+}
+
+.hud-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: clamp(8px, 1.8vw, 16px);
+  background: linear-gradient(
+    to bottom,
+    rgba(5, 8, 12, 0.42) 0%,
+    rgba(5, 8, 12, 0) 24%
+  );
+}
+
+.hud-title {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.1;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.85);
+}
+
+.hud-code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: clamp(9px, 1.2vw, 11px);
+  letter-spacing: 0.22em;
+  color: var(--accent-teal);
+}
+
+.hud-name {
+  font-size: clamp(13px, 2vw, 18px);
+  letter-spacing: 0.06em;
+  color: var(--text-main);
+}
+
+.hud-telemetry {
+  display: flex;
+  gap: 8px;
+}
+
+.hud-chip {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  padding: 4px 8px;
+  border-radius: 4px;
+  background: rgba(6, 10, 15, 0.58);
+  border: 1px solid rgba(93, 166, 176, 0.28);
+  backdrop-filter: blur(4px);
+}
+
+.chip-label {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: clamp(8px, 1vw, 9px);
+  letter-spacing: 0.14em;
+  color: var(--text-muted);
+}
+
+.chip-value {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: clamp(11px, 1.4vw, 13px);
+  color: var(--accent-amber);
+}
+
+.touch-controls {
+  display: none;
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 10px;
+  padding: 0 12px;
+  justify-content: space-between;
+  align-items: center;
+  pointer-events: none;
+}
+
+.touch-pad {
+  display: flex;
+  gap: 10px;
+}
+
+.touch-btn {
+  pointer-events: auto;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid rgba(216, 155, 82, 0.45);
+  background: rgba(8, 12, 18, 0.62);
+  color: var(--text-main);
+  font-size: 16px;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+  backdrop-filter: blur(4px);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.touch-btn:active {
+  background: rgba(216, 155, 82, 0.28);
+  border-color: var(--accent-amber);
+}
+
+.touch-pulse {
+  color: var(--accent-amber);
+  font-size: 18px;
+}
+
+.controls-hint {
+  margin: 0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: clamp(10px, 1.3vw, 12px);
+  color: var(--text-muted);
+  text-align: center;
+  letter-spacing: 0.04em;
+}
+
+kbd {
+  display: inline-block;
+  padding: 1px 5px;
+  border-radius: 3px;
+  border: 1px solid rgba(127, 140, 148, 0.35);
+  background: rgba(15, 22, 30, 0.75);
+  color: var(--text-main);
+  font-size: 0.92em;
+}
+
+@media (hover: none) and (pointer: coarse), (max-width: 720px) {
+  .touch-controls {
+    display: flex;
+  }
+
+  .controls-hint {
+    font-size: 10px;
+  }
+}
