@@ -24,6 +24,10 @@
       this.pctCore = document.getElementById("pct-core");
       this.pctAux = document.getElementById("pct-aux");
       this.objectiveText = document.getElementById("objective-text");
+      this.scanAlign = document.getElementById("scan-align");
+      this.scanTarget = document.getElementById("scan-target");
+      this.scanPct = document.getElementById("scan-pct");
+      this.scanFill = document.getElementById("scan-fill");
       this.levelModal = document.getElementById("level-modal");
       this.modalTitle = document.getElementById("modal-title");
       this.modalStats = document.getElementById("modal-stats");
@@ -287,10 +291,32 @@
         this.hudHeat.textContent = `${mapped}/${lvlSources.length}`;
 
         if (this.objectiveText) {
-          const allMapped = mapped === lvlSources.length && lvlSources.length > 0;
+          const remaining = lvlSources.length - mapped;
+          const allMapped = remaining === 0 && lvlSources.length > 0;
           this.objectiveText.textContent = allMapped
             ? `${window.HalcyonConfig.levels[s.level].name} complete!`
-            : `Aim radiant sensor & map heat sources (${mapped}/${lvlSources.length})`;
+            : `Map heat sources (${mapped}/${lvlSources.length} · ${remaining} left)`;
+        }
+
+        // Update sensor alignment & scanning progress bar
+        const target = s.activeScanTarget;
+        if (this.scanAlign && this.scanTarget && this.scanPct && this.scanFill) {
+          if (target) {
+            const pct = Math.round(target.scanProgress * 100);
+            const isScanning = Boolean(s.input.scanning) && s.batteries.core > 0.5;
+            this.scanAlign.textContent = isScanning ? "SCANNING" : "ALIGNED";
+            this.scanAlign.classList.toggle("scanning", isScanning);
+            this.scanAlign.classList.toggle("aligned", !isScanning);
+            this.scanTarget.textContent = target.label;
+            this.scanPct.textContent = `${pct}%`;
+            this.scanFill.style.width = `${pct}%`;
+          } else {
+            this.scanAlign.textContent = "NO LOCK";
+            this.scanAlign.classList.remove("scanning", "aligned");
+            this.scanTarget.textContent = "Sweep beam to detect heat";
+            this.scanPct.textContent = "0%";
+            this.scanFill.style.width = "0%";
+          }
         }
 
         if (

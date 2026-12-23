@@ -256,6 +256,69 @@ body {
   color: var(--accent-amber);
 }
 
+.scan-widget {
+  position: absolute;
+  left: 50%;
+  bottom: 42px;
+  transform: translateX(-50%);
+  width: min(290px, 68%);
+  padding: 5px 10px;
+  border-radius: 6px;
+  background: rgba(5, 10, 16, 0.72);
+  border: 1px solid rgba(93, 166, 176, 0.32);
+  backdrop-filter: blur(4px);
+  pointer-events: none;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.scan-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: 9px;
+  margin-bottom: 4px;
+}
+
+.scan-align {
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--text-muted);
+}
+
+.scan-align.aligned {
+  color: var(--accent-amber);
+}
+
+.scan-align.scanning {
+  color: var(--accent-teal);
+}
+
+.scan-target {
+  color: var(--text-main);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.scan-pct {
+  color: var(--accent-teal);
+}
+
+.scan-track {
+  height: 4px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+
+.scan-fill {
+  height: 100%;
+  border-radius: 3px;
+  background: linear-gradient(90deg, #3da8b8, #7df2df);
+  transition: width 0.08s linear;
+}
+
 .objective-banner {
   position: absolute;
   left: 50%;
@@ -422,7 +485,70 @@ kbd {
 }
 
 @media (hover: none) and (pointer: coarse), (max-width: 720px) {
-  .objective-banner {
+  .scan-widget {
+  position: absolute;
+  left: 50%;
+  bottom: 42px;
+  transform: translateX(-50%);
+  width: min(290px, 68%);
+  padding: 5px 10px;
+  border-radius: 6px;
+  background: rgba(5, 10, 16, 0.72);
+  border: 1px solid rgba(93, 166, 176, 0.32);
+  backdrop-filter: blur(4px);
+  pointer-events: none;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.scan-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: 9px;
+  margin-bottom: 4px;
+}
+
+.scan-align {
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--text-muted);
+}
+
+.scan-align.aligned {
+  color: var(--accent-amber);
+}
+
+.scan-align.scanning {
+  color: var(--accent-teal);
+}
+
+.scan-target {
+  color: var(--text-main);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.scan-pct {
+  color: var(--accent-teal);
+}
+
+.scan-track {
+  height: 4px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+
+.scan-fill {
+  height: 100%;
+  border-radius: 3px;
+  background: linear-gradient(90deg, #3da8b8, #7df2df);
+  transition: width 0.08s linear;
+}
+
+.objective-banner {
   position: absolute;
   left: 50%;
   bottom: 12px;
