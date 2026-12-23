@@ -62,10 +62,16 @@
     handleKeyDown(e) {
       if (e.code === "ArrowLeft" || e.code === "KeyA") this.state.input.left = true;
       if (e.code === "ArrowRight" || e.code === "KeyD") this.state.input.right = true;
+      if (e.code === "ArrowUp" || e.code === "KeyW") this.state.input.up = true;
+      if (e.code === "ArrowDown" || e.code === "KeyS") this.state.input.down = true;
       if (e.code === "Digit1") this.setLevel(1);
       if (e.code === "Digit2") this.setLevel(2);
+      if (e.code === "KeyE") {
+        window.HalcyonPlayer.triggerInteraction(this.state);
+      }
       if (e.code === "Space") {
         e.preventDefault();
+        window.HalcyonPlayer.triggerInteraction(this.state);
         this.triggerPulse();
       }
     }
@@ -83,6 +89,8 @@
     handleKeyUp(e) {
       if (e.code === "ArrowLeft" || e.code === "KeyA") this.state.input.left = false;
       if (e.code === "ArrowRight" || e.code === "KeyD") this.state.input.right = false;
+      if (e.code === "ArrowUp" || e.code === "KeyW") this.state.input.up = false;
+      if (e.code === "ArrowDown" || e.code === "KeyS") this.state.input.down = false;
     }
 
     handlePointerDown(e) {
@@ -133,31 +141,10 @@
       s.tideLevel = waterLevelBase + tideWave * 8;
       s.tidePhase = tideWave > 0.35 ? "RISING" : tideWave < -0.35 ? "LOW" : "STILL";
 
-      // Player horizontal movement (keyboard or tap-to-move)
+      // Update explorer movement, animations, boundaries, and interactions
+      window.HalcyonPlayer.update(s, dt);
       const p = s.player;
-      let moveDir = 0;
-      if (s.input.left) {
-        moveDir -= 1;
-        s.input.pointerTargetX = null;
-      }
-      if (s.input.right) {
-        moveDir += 1;
-        s.input.pointerTargetX = null;
-      }
-      if (moveDir === 0 && s.input.pointerTargetX !== null) {
-        const dx = s.input.pointerTargetX - p.x;
-        if (Math.abs(dx) > 6) moveDir = Math.sign(dx);
-        else s.input.pointerTargetX = null;
-      }
-
-      p.vx = moveDir * playerCfg.speed;
-      p.x = Math.max(playerCfg.minX, Math.min(playerCfg.maxX, p.x + p.vx * dt));
-      if (moveDir !== 0) p.facing = moveDir;
-
-      // Subtle wading bob
-      p.bobOffset = Math.sin(s.time * (moveDir !== 0 ? 7.5 : 2.2)) * (moveDir !== 0 ? 2.5 : 1.1);
-      p.y = s.tideLevel - 20 + p.bobOffset;
-      p.wading = s.tideLevel < p.y + 24;
+      const moveDir = p.isMoving ? p.facing : 0;
 
       // Bolometer pulse & ambient temperature reading
       const b = s.bolometer;
@@ -279,7 +266,7 @@
       ctx.clearRect(0, 0, width, height);
 
       window.HalcyonEnvironment.drawBackground(ctx, this.state);
-      this.drawPlayer(ctx);
+      window.HalcyonPlayer.draw(ctx, this.state);
       window.HalcyonEnvironment.drawForeground(ctx, this.state);
     }
   }
