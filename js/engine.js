@@ -110,6 +110,9 @@
       const next = level === 2 ? 2 : 1;
       if (this.state.level === next) return;
       this.state.level = next;
+      if (this.state.sensorRig && this.state.sensorRig.nodesByLevel) {
+        this.state.sensorRig.nodes = this.state.sensorRig.nodesByLevel[next] || [];
+      }
       const lvlCfg = window.HalcyonConfig.levels[next];
       if (this.hudLevel && lvlCfg) {
         this.hudLevel.textContent = lvlCfg.name.toUpperCase();

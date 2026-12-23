@@ -15,6 +15,12 @@
       }
     }
 
+    // Level-specific environmental obstacles (basalt pillars, sunken spires)
+    const levelObs = state.obstaclesByLevel && state.obstaclesByLevel[state.level];
+    if (levelObs) {
+      for (const ob of levelObs) colliders.push(ob);
+    }
+
     // Mystical crystal spires
     if (state.crystals) {
       for (const c of state.crystals) {

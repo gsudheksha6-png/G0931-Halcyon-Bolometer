@@ -137,9 +137,29 @@
       beamLength: 430,
       status: "STANDBY",
       radiantActive: false,
+      nodesByLevel: {
+        1: [
+          { id: "node-a", label: "NODE A", x: 248, y: 382, status: "STANDBY", energy: 0.25 },
+          { id: "node-b", label: "NODE B", x: 712, y: 384, status: "STANDBY", energy: 0.25 },
+        ],
+        2: [
+          { id: "node-2a", label: "NODE A", x: 186, y: 382, status: "STANDBY", energy: 0.25 },
+          { id: "node-2b", label: "NODE B", x: 356, y: 368, status: "STANDBY", energy: 0.25 },
+          { id: "node-2c", label: "NODE C", x: 604, y: 368, status: "STANDBY", energy: 0.25 },
+          { id: "node-2d", label: "NODE D", x: 774, y: 382, status: "STANDBY", energy: 0.25 },
+        ],
+      },
       nodes: [
         { id: "node-a", label: "NODE A", x: 248, y: 382, status: "STANDBY", energy: 0.25 },
         { id: "node-b", label: "NODE B", x: 712, y: 384, status: "STANDBY", energy: 0.25 },
+      ],
+    },
+    obstaclesByLevel: {
+      1: [],
+      2: [
+        { x: 274, y: 376, r: 20, label: "Basalt Pillar" },
+        { x: 686, y: 376, r: 20, label: "Basalt Pillar" },
+        { x: 480, y: 344, r: 16, label: "Sunken Spire" },
       ],
     },
     heatSources: [
@@ -148,9 +168,11 @@
       { id: "hs-3", level: 1, label: "Arch Hearth", x: 480, y: 282, temp: 21.6, points: 300, detected: false, mapped: false, scanProgress: 0, reveal: 0 },
       { id: "hs-4", level: 1, label: "Chamber Core", x: 904, y: 304, temp: 24.8, points: 350, detected: false, mapped: false, scanProgress: 0, reveal: 0 },
       { id: "hs-5", level: 2, label: "Deep Fissure", x: 58, y: 298, temp: 26.2, points: 350, detected: false, mapped: false, scanProgress: 0, reveal: 0 },
-      { id: "hs-6", level: 2, label: "Vault Sigil", x: 356, y: 218, temp: 19.5, points: 300, detected: false, mapped: false, scanProgress: 0, reveal: 0 },
-      { id: "hs-7", level: 2, label: "Oculus Flame", x: 618, y: 212, temp: 22.9, points: 350, detected: false, mapped: false, scanProgress: 0, reveal: 0 },
-      { id: "hs-8", level: 2, label: "Sanctum Heart", x: 904, y: 302, temp: 29.4, points: 500, detected: false, mapped: false, scanProgress: 0, reveal: 0 },
+      { id: "hs-6", level: 2, label: "West Alcove", x: 214, y: 244, temp: 20.8, points: 300, detected: false, mapped: false, scanProgress: 0, reveal: 0 },
+      { id: "hs-7", level: 2, label: "Vault Sigil", x: 356, y: 212, temp: 19.5, points: 300, detected: false, mapped: false, scanProgress: 0, reveal: 0 },
+      { id: "hs-8", level: 2, label: "Oculus Flame", x: 618, y: 208, temp: 22.9, points: 350, detected: false, mapped: false, scanProgress: 0, reveal: 0 },
+      { id: "hs-9", level: 2, label: "East Alcove", x: 752, y: 248, temp: 25.1, points: 350, detected: false, mapped: false, scanProgress: 0, reveal: 0 },
+      { id: "hs-10", level: 2, label: "Sanctum Heart", x: 904, y: 302, temp: 29.4, points: 500, detected: false, mapped: false, scanProgress: 0, reveal: 0 },
     ],
   });
 })();

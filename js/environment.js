@@ -549,6 +549,41 @@
     }
   }
 
+  function drawLevelObstacles(ctx, state) {
+    const list = state.obstaclesByLevel && state.obstaclesByLevel[state.level];
+    if (!list || list.length === 0) return;
+
+    for (const ob of list) {
+      ctx.save();
+      // Pillar shadow in tidepool
+      ctx.fillStyle = "rgba(0, 0, 0, 0.38)";
+      ctx.beginPath();
+      ctx.ellipse(ob.x, ob.y + 10, ob.r * 1.15, ob.r * 0.38, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Basalt pillar body
+      ctx.fillStyle = "#141d29";
+      ctx.beginPath();
+      ctx.moveTo(ob.x - ob.r * 0.85, ob.y + 8);
+      ctx.lineTo(ob.x - ob.r * 0.65, ob.y - 38);
+      ctx.lineTo(ob.x, ob.y - 48);
+      ctx.lineTo(ob.x + ob.r * 0.65, ob.y - 38);
+      ctx.lineTo(ob.x + ob.r * 0.85, ob.y + 8);
+      ctx.closePath();
+      ctx.fill();
+
+      // Faint violet-cyan rim highlight
+      ctx.strokeStyle = "rgba(155, 130, 212, 0.5)";
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(ob.x - ob.r * 0.6, ob.y - 36);
+      ctx.lineTo(ob.x, ob.y - 46);
+      ctx.lineTo(ob.x + ob.r * 0.6, ob.y - 36);
+      ctx.stroke();
+      ctx.restore();
+    }
+  }
+
   window.HalcyonEnvironment = {
     drawBackground(ctx, state) {
       const cached = backdropCache.get(state.level) || buildStaticBackdrop(state.level);
@@ -559,6 +594,7 @@
       drawCrystals(ctx, state);
       drawGlowStones(ctx, state);
       drawRechargeZones(ctx, state);
+      drawLevelObstacles(ctx, state);
     },
     drawForeground(ctx, state) {
       drawBioluminescentFlora(ctx, state);
