@@ -1,0 +1,42 @@
+(() => {
+  window.HalcyonConfig = {
+    width: 960,
+    height: 570,
+    maxDelta: 0.05,
+    waterLevelBase: 392,
+    player: {
+      startX: 300,
+      startY: 368,
+      minX: 118,
+      maxX: 842,
+      speed: 145,
+      width: 24,
+      height: 56,
+    },
+    bolometer: {
+      baseTemp: 4.2,
+      pulseRadiusMax: 240,
+      pulseDuration: 1.4,
+      cooldown: 0.65,
+    },
+    palette: {
+      skyTop: "#060b14",
+      skyMid: "#111f2d",
+      skyHorizon: "#1c2e3b",
+      moon: "#b8c9d4",
+      moonGlow: "rgba(130, 172, 194, 0.2)",
+      cliffFar: "#0d151d",
+      cliffMid: "#141d25",
+      cliffNear: "#0b1016",
+      waterSurface: "#17313d",
+      waterDeep: "#07131a",
+      foam: "rgba(164, 206, 214, 0.28)",
+      stone: "#232d35",
+      stoneHighlight: "#3a4a54",
+      amber: "#e2a253",
+      amberGlow: "rgba(226, 162, 83, 0.26)",
+      bioTeal: "#4fd1c5",
+      bioViolet: "#8d79b8",
+    },
+  };
+})();
