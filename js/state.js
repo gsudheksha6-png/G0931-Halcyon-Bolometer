@@ -112,7 +112,7 @@
       y: 386,
       aimAngle: -0.45,
       targetAngle: -0.45,
-      beamLength: 260,
+      beamLength: 430,
       status: "STANDBY",
       radiantActive: false,
       nodes: [
@@ -120,5 +120,15 @@
         { id: "node-b", label: "NODE B", x: 712, y: 384, status: "STANDBY", energy: 0.25 },
       ],
     },
+    heatSources: [
+      { id: "hs-1", level: 1, label: "Thermal Vent", x: 56, y: 312, temp: 18.4, detected: false, reveal: 0 },
+      { id: "hs-2", level: 1, label: "Ember Rift", x: 162, y: 268, temp: 14.2, detected: false, reveal: 0 },
+      { id: "hs-3", level: 1, label: "Arch Hearth", x: 480, y: 282, temp: 21.6, detected: false, reveal: 0 },
+      { id: "hs-4", level: 1, label: "Chamber Core", x: 904, y: 304, temp: 24.8, detected: false, reveal: 0 },
+      { id: "hs-5", level: 2, label: "Deep Fissure", x: 58, y: 298, temp: 26.2, detected: false, reveal: 0 },
+      { id: "hs-6", level: 2, label: "Vault Sigil", x: 356, y: 218, temp: 19.5, detected: false, reveal: 0 },
+      { id: "hs-7", level: 2, label: "Oculus Flame", x: 618, y: 212, temp: 22.9, detected: false, reveal: 0 },
+      { id: "hs-8", level: 2, label: "Sanctum Heart", x: 904, y: 302, temp: 29.4, detected: false, reveal: 0 },
+    ],
   });
 })();

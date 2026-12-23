@@ -14,6 +14,7 @@
       this.hudTemp = document.getElementById("hud-temp");
       this.hudTide = document.getElementById("hud-tide");
       this.hudLevel = document.getElementById("hud-level");
+      this.hudHeat = document.getElementById("hud-heat");
       this.dotNodeA = document.getElementById("dot-node-a");
       this.dotNodeB = document.getElementById("dot-node-b");
       this.dotRadiant = document.getElementById("dot-radiant");
@@ -204,6 +205,11 @@
       // Sync minimal HUD
       if (this.hudTemp) this.hudTemp.textContent = `${s.temperature.toFixed(1)}°C`;
       if (this.hudTide) this.hudTide.textContent = s.tidePhase;
+      if (this.hudHeat && s.heatSources) {
+        const lvlSources = s.heatSources.filter((h) => h.level === s.level);
+        const found = lvlSources.filter((h) => h.detected).length;
+        this.hudHeat.textContent = `${found}/${lvlSources.length}`;
+      }
       if (s.sensorRig) {
         const [nodeA, nodeB] = s.sensorRig.nodes;
         if (this.dotNodeA && nodeA) this.dotNodeA.classList.toggle("online", nodeA.status === "ONLINE");

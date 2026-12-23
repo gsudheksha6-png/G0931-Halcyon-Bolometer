@@ -233,6 +233,90 @@
     const diff = normalizeAngleDiff(rig.targetAngle - rig.aimAngle);
     const smoothing = 1 - Math.exp(-9.5 * dt);
     rig.aimAngle = normalizeAngleDiff(rig.aimAngle + diff * smoothing);
+
+    // Directional heat detection for hidden sources inside the current level
+    const scanRange = rig.radiantActive ? rig.beamLength + 45 : rig.beamLength;
+    const coneHalfAngle = rig.radiantActive ? 0.24 : 0.19;
+    if (state.heatSources) {
+      for (const hs of state.heatSources) {
+        if (hs.level !== state.level) continue;
+        const dx = hs.x - originX;
+        const dy = hs.y - originY;
+        const dist = Math.hypot(dx, dy);
+        const angleToSource = Math.atan2(dy, dx);
+        const angleDiff = Math.abs(normalizeAngleDiff(angleToSource - rig.aimAngle));
+
+        const inBeam = dist <= scanRange && angleDiff <= coneHalfAngle;
+        if (inBeam) {
+          if (!hs.detected) {
+            hs.detected = true;
+            state.feedbackTexts.push({
+              x: hs.x,
+              y: hs.y - 24,
+              text: `${hs.label} +${hs.temp.toFixed(1)}°C`,
+              color: "#ff9d5c",
+              life: 1.4,
+              maxLife: 1.4,
+            });
+          }
+          hs.reveal = Math.min(1, hs.reveal + dt * 2.8);
+        } else if (hs.detected) {
+          // Stay softly visible once discovered
+          hs.reveal = Math.max(0.55, hs.reveal - dt * 0.45);
+        }
+      }
+    }
+  }
+
+  function drawHeatSources(ctx, state) {
+    if (!state.heatSources) return;
+    const time = state.time;
+
+    for (const hs of state.heatSources) {
+      if (hs.level !== state.level || hs.reveal <= 0.01) continue;
+
+      const pulse = 0.72 + 0.28 * Math.sin(time * 4.2 + hs.x * 0.05);
+      const alpha = hs.reveal;
+
+      ctx.save();
+      ctx.globalAlpha = alpha;
+
+      // Outer thermal bloom
+      const r = 34 + pulse * 10;
+      const grad = ctx.createRadialGradient(hs.x, hs.y, 2, hs.x, hs.y, r);
+      grad.addColorStop(0, "rgba(255, 224, 150, 0.9)");
+      grad.addColorStop(0.35, "rgba(255, 132, 62, 0.58)");
+      grad.addColorStop(1, "rgba(255, 80, 30, 0)");
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(hs.x, hs.y, r, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Pulsing detection ring
+      ctx.strokeStyle = "#ffb36b";
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.arc(hs.x, hs.y, 13 + pulse * 5, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // Core ember diamond
+      ctx.fillStyle = "#fff1c9";
+      ctx.beginPath();
+      ctx.moveTo(hs.x, hs.y - 6);
+      ctx.lineTo(hs.x + 5, hs.y);
+      ctx.lineTo(hs.x, hs.y + 6);
+      ctx.lineTo(hs.x - 5, hs.y);
+      ctx.closePath();
+      ctx.fill();
+
+      // Thermal readout tag
+      ctx.font = "600 9px ui-monospace, SFMono-Regular, Menlo, monospace";
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#ffd3a1";
+      ctx.fillText(`${hs.temp.toFixed(1)}°C`, hs.x, hs.y + 24);
+
+      ctx.restore();
+    }
   }
 
   function activateNode(state, nodeId) {
@@ -264,11 +348,12 @@
       );
     }
 
-    // Draw sensor nodes and central radiant sensor
+    // Draw sensor nodes, central radiant sensor, and revealed heat sources
     for (const node of rig.nodes) {
       drawNode(ctx, node, state.time);
     }
     drawCentralSensor(ctx, rig, state.time);
+    drawHeatSources(ctx, state);
   }
 
   window.HalcyonBolometer = { update, draw, activateNode };
