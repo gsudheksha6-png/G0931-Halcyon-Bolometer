@@ -16,6 +16,7 @@
       this.hudLevel = document.getElementById("hud-level");
       this.hudHeat = document.getElementById("hud-heat");
       this.hudScore = document.getElementById("hud-score");
+      this.hudDash = document.getElementById("hud-dash");
       this.gaugeCore = document.getElementById("gauge-core");
       this.gaugeAux = document.getElementById("gauge-aux");
       this.fillCore = document.getElementById("fill-core");
@@ -85,6 +86,9 @@
         window.HalcyonPlayer.triggerInteraction(this.state);
       }
       if (e.code === "KeyF") this.state.input.scanning = true;
+      if (e.code === "ShiftLeft" || e.code === "ShiftRight") {
+        window.HalcyonPlayer.triggerDash(this.state);
+      }
       if (e.code === "Space") {
         e.preventDefault();
         this.state.input.scanning = true;
@@ -257,6 +261,21 @@
       if (this.hudTemp) this.hudTemp.textContent = `${s.temperature.toFixed(1)}°C`;
       if (this.hudTide) this.hudTide.textContent = s.tidePhase;
       if (this.hudScore) this.hudScore.textContent = `${s.score}`;
+      if (this.hudDash) {
+        if (p.dashTimer > 0) {
+          this.hudDash.textContent = "ACTIVE";
+          this.hudDash.style.color = "#7df2df";
+        } else if (p.dashCooldown > 0) {
+          this.hudDash.textContent = `${p.dashCooldown.toFixed(1)}s`;
+          this.hudDash.style.color = "#7f8c94";
+        } else if (bat && (bat.core < 12 || bat.aux < 12)) {
+          this.hudDash.textContent = "LOW PWR";
+          this.hudDash.style.color = "#ff7070";
+        } else {
+          this.hudDash.textContent = "READY";
+          this.hudDash.style.color = "#e5a657";
+        }
+      }
       if (this.hudHeat && s.heatSources) {
         const lvlSources = s.heatSources.filter((h) => h.level === s.level);
         const mapped = lvlSources.filter((h) => h.mapped).length;
