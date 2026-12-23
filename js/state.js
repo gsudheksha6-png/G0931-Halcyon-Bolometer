@@ -6,12 +6,13 @@
     for (let i = 0; i < count; i += 1) {
       list.push({
         x: Math.random() * width,
-        y: Math.random() * (height * 0.72),
-        r: 0.8 + Math.random() * 1.9,
-        vx: -8 + Math.random() * 16,
-        vy: -5 - Math.random() * 12,
-        alpha: 0.14 + Math.random() * 0.35,
+        y: Math.random() * (height * 0.82),
+        r: 0.9 + Math.random() * 2.1,
+        vx: -9 + Math.random() * 18,
+        vy: -6 - Math.random() * 14,
+        alpha: 0.16 + Math.random() * 0.44,
         phase: Math.random() * Math.PI * 2,
+        tint: i % 3 === 0 ? "amber" : i % 3 === 1 ? "teal" : "violet",
       });
     }
     return list;
@@ -19,22 +20,54 @@
 
   function createFlora() {
     return [
-      { x: 148, y: 468, fronds: 4, height: 34, hue: "teal" },
-      { x: 245, y: 492, fronds: 3, height: 28, hue: "violet" },
-      { x: 422, y: 506, fronds: 5, height: 40, hue: "teal" },
-      { x: 584, y: 496, fronds: 4, height: 30, hue: "teal" },
-      { x: 706, y: 486, fronds: 3, height: 36, hue: "violet" },
-      { x: 812, y: 462, fronds: 4, height: 32, hue: "teal" },
+      { x: 112, y: 468, fronds: 5, height: 42, hue: "teal" },
+      { x: 168, y: 492, fronds: 4, height: 34, hue: "violet" },
+      { x: 256, y: 506, fronds: 4, height: 36, hue: "teal" },
+      { x: 382, y: 522, fronds: 6, height: 44, hue: "teal" },
+      { x: 524, y: 518, fronds: 4, height: 32, hue: "violet" },
+      { x: 642, y: 508, fronds: 5, height: 38, hue: "teal" },
+      { x: 762, y: 486, fronds: 4, height: 36, hue: "violet" },
+      { x: 848, y: 466, fronds: 5, height: 40, hue: "teal" },
+    ];
+  }
+
+  function createCrystals() {
+    return [
+      { x: 118, y: 392, scale: 1.0, hue: "teal", tilt: -0.22 },
+      { x: 146, y: 402, scale: 0.68, hue: "violet", tilt: 0.18 },
+      { x: 244, y: 382, scale: 0.56, hue: "teal", tilt: -0.1 },
+      { x: 718, y: 394, scale: 0.72, hue: "teal", tilt: -0.16 },
+      { x: 826, y: 388, scale: 1.12, hue: "violet", tilt: 0.24 },
+      { x: 856, y: 402, scale: 0.74, hue: "teal", tilt: -0.12 },
+    ];
+  }
+
+  function createGlowStones() {
+    return [
+      { x: 196, y: 398, w: 96, h: 24, glow: "teal" },
+      { x: 300, y: 388, w: 120, h: 28, glow: "amber" },
+      { x: 432, y: 402, w: 108, h: 22, glow: "teal" },
+      { x: 562, y: 394, w: 112, h: 24, glow: "violet" },
+      { x: 694, y: 398, w: 98, h: 22, glow: "teal" },
+    ];
+  }
+
+  function createInitialRipples() {
+    return [
+      { x: 196, y: 410, r: 16, maxR: 58, alpha: 0.42 },
+      { x: 432, y: 416, r: 24, maxR: 68, alpha: 0.36 },
+      { x: 694, y: 412, r: 12, maxR: 54, alpha: 0.4 },
     ];
   }
 
   window.createInitialState = () => ({
     mode: "explore",
+    level: 1,
     time: 0,
     tideLevel: waterLevelBase,
     tidePhase: "LOW",
     temperature: bolometer.baseTemp,
-    ambientLight: 0.34,
+    ambientLight: 0.36,
     player: {
       x: player.startX,
       y: player.startY,
@@ -58,7 +91,11 @@
       pulseQueued: false,
       pointerTargetX: null,
     },
-    particles: createParticles(38, 960, 570),
+    particles: createParticles(48, 960, 570),
     flora: createFlora(),
+    crystals: createCrystals(),
+    glowStones: createGlowStones(),
+    ripples: createInitialRipples(),
+    rippleTimer: 0,
   });
 })();
