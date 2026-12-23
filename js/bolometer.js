@@ -237,9 +237,15 @@
     // Directional heat detection & active heat-mapping scan
     const scanRange = rig.radiantActive ? rig.beamLength + 45 : rig.beamLength;
     const coneHalfAngle = rig.radiantActive ? 0.24 : 0.19;
-    const isScanning = Boolean(state.input.scanning);
+    const hasCoreCharge = state.batteries ? state.batteries.core > 0.5 : true;
+    const isScanning = Boolean(state.input.scanning) && hasCoreCharge;
     const scanSpeed = rig.radiantActive ? 0.92 : 0.62;
     let activeTarget = null;
+
+    // Drain CORE battery while scanning
+    if (state.batteries && isScanning) {
+      state.batteries.core = Math.max(0, state.batteries.core - dt * 16);
+    }
 
     if (state.heatSources) {
       for (const hs of state.heatSources) {

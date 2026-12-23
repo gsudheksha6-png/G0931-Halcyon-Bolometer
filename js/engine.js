@@ -16,6 +16,12 @@
       this.hudLevel = document.getElementById("hud-level");
       this.hudHeat = document.getElementById("hud-heat");
       this.hudScore = document.getElementById("hud-score");
+      this.gaugeCore = document.getElementById("gauge-core");
+      this.gaugeAux = document.getElementById("gauge-aux");
+      this.fillCore = document.getElementById("fill-core");
+      this.fillAux = document.getElementById("fill-aux");
+      this.pctCore = document.getElementById("pct-core");
+      this.pctAux = document.getElementById("pct-aux");
       this.dotNodeA = document.getElementById("dot-node-a");
       this.dotNodeB = document.getElementById("dot-node-b");
       this.dotRadiant = document.getElementById("dot-radiant");
@@ -129,6 +135,19 @@
     triggerPulse(x = this.state.player.x, y = this.state.player.y - 26) {
       const b = this.state.bolometer;
       if (b.cooldown > 0) return;
+      const bat = this.state.batteries;
+      if (bat && bat.aux < 10) {
+        this.state.feedbackTexts.push({
+          x: this.state.player.x,
+          y: this.state.player.y - 46,
+          text: "AUX BATTERY LOW",
+          color: "#ff7070",
+          life: 1.0,
+          maxLife: 1.0,
+        });
+        return;
+      }
+      if (bat) bat.aux = Math.max(0, bat.aux - 12);
       b.activePulse = 1.0;
       b.pulseX = x;
       b.pulseY = y;
@@ -213,6 +232,27 @@
         if (rip.r >= rip.maxR || rip.alpha <= 0) s.ripples.splice(i, 1);
       }
 
+      // Recharge both batteries inside designated recharge areas
+      const bat = s.batteries;
+      let recharging = false;
+      if (bat && s.rechargeZones) {
+        for (const z of s.rechargeZones) {
+          if (z.level !== s.level) continue;
+          if (Math.hypot(p.x - z.x, (p.y + 18) - z.y) <= z.r + 10) {
+            recharging = true;
+            break;
+          }
+        }
+        if (recharging) {
+          bat.core = Math.min(bat.max, bat.core + dt * 28);
+          bat.aux = Math.min(bat.max, bat.aux + dt * 32);
+        } else {
+          // Gentle passive trickle recovery for AUX when not pulsing
+          bat.aux = Math.min(bat.max, bat.aux + dt * 2.2);
+        }
+      }
+      s.isRecharging = recharging;
+
       // Sync minimal HUD
       if (this.hudTemp) this.hudTemp.textContent = `${s.temperature.toFixed(1)}°C`;
       if (this.hudTide) this.hudTide.textContent = s.tidePhase;
@@ -221,6 +261,22 @@
         const lvlSources = s.heatSources.filter((h) => h.level === s.level);
         const mapped = lvlSources.filter((h) => h.mapped).length;
         this.hudHeat.textContent = `${mapped}/${lvlSources.length}`;
+      }
+      if (bat) {
+        const corePct = Math.round(bat.core);
+        const auxPct = Math.round(bat.aux);
+        if (this.fillCore) this.fillCore.style.width = `${corePct}%`;
+        if (this.fillAux) this.fillAux.style.width = `${auxPct}%`;
+        if (this.pctCore) this.pctCore.textContent = `${corePct}%`;
+        if (this.pctAux) this.pctAux.textContent = `${auxPct}%`;
+        if (this.gaugeCore) {
+          this.gaugeCore.classList.toggle("low", corePct <= bat.lowThreshold && !recharging);
+          this.gaugeCore.classList.toggle("charging", recharging && corePct < 100);
+        }
+        if (this.gaugeAux) {
+          this.gaugeAux.classList.toggle("low", auxPct <= bat.lowThreshold && !recharging);
+          this.gaugeAux.classList.toggle("charging", recharging && auxPct < 100);
+        }
       }
       if (s.sensorRig) {
         const [nodeA, nodeB] = s.sensorRig.nodes;

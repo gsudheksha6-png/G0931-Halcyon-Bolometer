@@ -501,6 +501,54 @@
     ctx.fillRect(0, 0, width, height);
   }
 
+  function drawRechargeZones(ctx, state) {
+    if (!state.rechargeZones) return;
+    const { time, player } = state;
+
+    for (const z of state.rechargeZones) {
+      if (z.level !== state.level) continue;
+      const inside = Math.hypot(player.x - z.x, (player.y + 18) - z.y) <= z.r + 10;
+      const pulse = 0.65 + 0.35 * Math.sin(time * (inside ? 5.2 : 2.2) + z.x * 0.04);
+
+      ctx.save();
+      // Ground glow ring
+      const grad = ctx.createRadialGradient(z.x, z.y, 4, z.x, z.y, z.r + 8);
+      grad.addColorStop(0, `rgba(125, 242, 223, ${inside ? 0.36 * pulse : 0.16 * pulse})`);
+      grad.addColorStop(1, "rgba(79, 224, 207, 0)");
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.ellipse(z.x, z.y + 4, z.r + 8, (z.r + 8) * 0.34, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Inscribed recharge rune ellipse
+      ctx.strokeStyle = inside ? "#9effef" : "rgba(79, 224, 207, 0.55)";
+      ctx.lineWidth = inside ? 2.2 : 1.4;
+      ctx.beginPath();
+      ctx.ellipse(z.x, z.y + 4, z.r * 0.72, z.r * 0.24, 0, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // Rising energy sparks when charging
+      if (inside) {
+        for (let i = 0; i < 4; i += 1) {
+          const prog = (time * 1.4 + i * 0.25) % 1;
+          const sx = z.x + Math.sin(time * 4 + i * 1.7) * 18;
+          const sy = z.y - prog * 54;
+          ctx.fillStyle = `rgba(170, 255, 242, ${(1 - prog) * 0.9})`;
+          ctx.beginPath();
+          ctx.arc(sx, sy, 2.2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      // Small label
+      ctx.font = "600 8px ui-monospace, SFMono-Regular, Menlo, monospace";
+      ctx.textAlign = "center";
+      ctx.fillStyle = inside ? "#c8fff5" : "rgba(125, 242, 223, 0.65)";
+      ctx.fillText(inside ? "CHARGING..." : z.label, z.x, z.y + 24);
+      ctx.restore();
+    }
+  }
+
   window.HalcyonEnvironment = {
     drawBackground(ctx, state) {
       const cached = backdropCache.get(state.level) || buildStaticBackdrop(state.level);
@@ -510,6 +558,7 @@
       drawWater(ctx, state);
       drawCrystals(ctx, state);
       drawGlowStones(ctx, state);
+      drawRechargeZones(ctx, state);
     },
     drawForeground(ctx, state) {
       drawBioluminescentFlora(ctx, state);
