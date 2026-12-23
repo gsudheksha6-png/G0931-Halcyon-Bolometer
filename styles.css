@@ -78,6 +78,89 @@ body {
   );
 }
 
+.hud-left {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.hud-batteries {
+  display: flex;
+  gap: 8px;
+}
+
+.battery-gauge {
+  width: clamp(82px, 12vw, 112px);
+  padding: 4px 6px;
+  border-radius: 4px;
+  background: rgba(6, 10, 15, 0.64);
+  border: 1px solid rgba(93, 166, 176, 0.28);
+  backdrop-filter: blur(4px);
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.battery-meta {
+  display: flex;
+  justify-content: space-between;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  margin-bottom: 3px;
+}
+
+.battery-label {
+  color: var(--text-muted);
+}
+
+.battery-pct {
+  color: var(--text-main);
+}
+
+.battery-track {
+  height: 5px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+
+.battery-fill {
+  height: 100%;
+  border-radius: 3px;
+  transition: width 0.1s linear, background-color 0.25s ease;
+}
+
+.core-fill {
+  background: linear-gradient(90deg, #3da8b8, #7df2df);
+}
+
+.aux-fill {
+  background: linear-gradient(90deg, #b8742a, #f2b86b);
+}
+
+.battery-gauge.low {
+  border-color: rgba(255, 92, 92, 0.85);
+  box-shadow: 0 0 10px rgba(255, 82, 82, 0.42);
+  animation: battery-pulse 0.85s ease-in-out infinite alternate;
+}
+
+.battery-gauge.low .battery-fill {
+  background: linear-gradient(90deg, #c93838, #ff7070);
+}
+
+.battery-gauge.charging {
+  border-color: rgba(125, 242, 223, 0.85);
+  box-shadow: 0 0 12px rgba(125, 242, 223, 0.38);
+}
+
+@keyframes battery-pulse {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0.68;
+  }
+}
+
 .hud-title {
   display: flex;
   flex-direction: column;

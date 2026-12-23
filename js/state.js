@@ -70,6 +70,19 @@
     temperature: bolometer.baseTemp,
     ambientLight: 0.36,
     activeScanTarget: null,
+    isRecharging: false,
+    batteries: {
+      core: 100,
+      aux: 100,
+      max: 100,
+      lowThreshold: 25,
+    },
+    rechargeZones: [
+      { id: "rz-1", level: 1, x: 168, y: 392, r: 46, label: "CHARGE PAD" },
+      { id: "rz-2", level: 1, x: 786, y: 392, r: 46, label: "CHARGE PAD" },
+      { id: "rz-3", level: 2, x: 204, y: 392, r: 46, label: "LEY WELL" },
+      { id: "rz-4", level: 2, x: 758, y: 392, r: 46, label: "LEY WELL" },
+    ],
     player: {
       x: player.startX,
       y: player.startY,

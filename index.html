@@ -21,9 +21,31 @@
       ></canvas>
 
       <div class="hud-overlay" aria-hidden="true">
-        <div class="hud-title">
-          <span class="hud-code">G0931</span>
-          <span class="hud-name">Halcyon Bolometer</span>
+        <div class="hud-left">
+          <div class="hud-title">
+            <span class="hud-code">G0931</span>
+            <span class="hud-name">Halcyon Bolometer</span>
+          </div>
+          <div class="hud-batteries" aria-label="Dual battery gauges">
+            <div class="battery-gauge" id="gauge-core">
+              <div class="battery-meta">
+                <span class="battery-label">CORE</span>
+                <span class="battery-pct" id="pct-core">100%</span>
+              </div>
+              <div class="battery-track">
+                <div class="battery-fill core-fill" id="fill-core" style="width: 100%"></div>
+              </div>
+            </div>
+            <div class="battery-gauge" id="gauge-aux">
+              <div class="battery-meta">
+                <span class="battery-label">AUX</span>
+                <span class="battery-pct" id="pct-aux">100%</span>
+              </div>
+              <div class="battery-track">
+                <div class="battery-fill aux-fill" id="fill-aux" style="width: 100%"></div>
+              </div>
+            </div>
+          </div>
         </div>
         <div class="hud-telemetry">
           <button type="button" class="hud-chip hud-level-btn" id="hud-level-btn" title="Switch level">
